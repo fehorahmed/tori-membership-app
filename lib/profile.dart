@@ -10,6 +10,7 @@ import 'member_card.dart';
 import 'profile_setup.dart';
 import 'referrals.dart';
 import 'services/biometric_service.dart';
+import 'services/referral_share_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final ToriState state;
@@ -51,7 +52,32 @@ class ProfileScreen extends StatelessWidget {
                     ]),
                     group(s.tr('REFERRALS', 'রেফারেল'), p, [
                       profileRow(s.tr('Referral Points', 'রেফারেল পয়েন্ট'),
-                          Icons.redeem, p, () => showReferrals(context, s))
+                          Icons.redeem, p, () => showReferrals(context, s)),
+                      Builder(builder: (shareContext) => profileRow(
+                          s.tr('Share Referral Link', 'রেফারেল লিংক শেয়ার করুন'),
+                          Icons.share_outlined, p,
+                          s.profile.mfiId.trim().isEmpty ? null : () async {
+                            try {
+                              final link = ReferralShareService.link(s.profile.mfiId);
+                              final shared = await ReferralShareService.share(
+                                  '${s.tr('Join Tori Member using my referral link:', 'আমার রেফারেল লিংক দিয়ে Tori Member-এ নিবন্ধন করুন:')}\n$link');
+                              if (!shareContext.mounted) return;
+                              if (!shared) toast(shareContext, s.tr('Referral link copied. Paste it to share.', 'রেফারেল লিংক কপি হয়েছে। পেস্ট করে শেয়ার করুন।'));
+                            } catch (_) {
+                              if (shareContext.mounted) toast(shareContext, s.tr('Unable to share referral link. Please try again.', 'রেফারেল লিংক শেয়ার করা যায়নি। আবার চেষ্টা করুন।'));
+                            }
+                          })),
+                      profileRow(
+                          s.tr('Copy Referral Link', 'রেফারেল লিংক কপি করুন'),
+                          Icons.link, p,
+                          s.profile.mfiId.trim().isEmpty ? null : () async {
+                            try {
+                              await Clipboard.setData(ClipboardData(text: ReferralShareService.link(s.profile.mfiId).toString()));
+                              if (context.mounted) toast(context, s.tr('Referral link copied.', 'রেফারেল লিংক কপি হয়েছে।'));
+                            } catch (_) {
+                              if (context.mounted) toast(context, s.tr('Unable to copy referral link.', 'রেফারেল লিংক কপি করা যায়নি।'));
+                            }
+                          })
                     ]),
                     group(s.tr('MY CARD', 'ডিজিটাল কার্ড'), p, [
                       profileRow(s.tr('My Card', 'আমার ডিজিটাল কার্ড'),
