@@ -1,4 +1,6 @@
 import 'kyc_access.dart';
+import 'services/member_qr.dart';
+import 'my_qr.dart';
 import 'cashout.dart' show CashoutScanner;
 import 'services/beneficiary_service.dart';
 import 'package:flutter/material.dart';
@@ -300,10 +302,15 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                   'Per transaction: Tk ${data!['minimum_amount'] ?? '1.00'} – ${data!['maximum_amount'] ?? '10000000.00'}',
                   'প্রতি লেনদেনে: ৳ ${data!['minimum_amount'] ?? '1.00'} – ${data!['maximum_amount'] ?? '10000000.00'}'),
               color: p.muted),
-          if (widget.kind == 'agent_cashout')
+          if (widget.kind == 'agent_cashin')
+            TextButton.icon(
+                icon: const Icon(Icons.qr_code_2),
+                label: Text(s.tr('Show My QR', 'আমার QR দেখান')),
+                onPressed: busy ? null : () => showMyQr(context, s)),
+          if (widget.kind == 'agent_cashout' || widget.kind == 'agent_cashin')
             TextButton.icon(
                 icon: const Icon(Icons.qr_code_scanner),
-                label: Text(s.tr('Scan Agent QR', 'এজেন্ট QR স্ক্যান করুন')),
+                label: Text(widget.kind == 'agent_cashin' ? s.tr('Scan Member QR', 'মেম্বার QR স্ক্যান করুন') : s.tr('Scan Agent QR', 'এজেন্ট QR স্ক্যান করুন')),
                 onPressed: busy
                     ? null
                     : () async {
@@ -312,13 +319,19 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                             MaterialPageRoute(
                                 builder: (_) => CashoutScanner(
                                     bengali: s.bengali,
-                                    title: s.tr('Scan Agent QR',
-                                        'এজেন্ট QR স্ক্যান করুন'))));
+                                    title: widget.kind == 'agent_cashin' ? s.tr('Scan Member QR', 'মেম্বার QR স্ক্যান করুন') : s.tr('Scan Agent QR', 'এজেন্ট QR স্ক্যান করুন'))));
                         if (!mounted || code == null) return;
-                        setState(() {
-                          recipient.text = code;
-                          selectedRecipient = null;
-                        });
+                        try {
+                          final memberNo = MemberQr.decode(code);
+                          setState(() {
+                            recipient.text = memberNo;
+                            selectedRecipient = null;
+                            error = null;
+                          });
+                        } on FormatException {
+                          setState(() => error = s.tr('Invalid Tori Member QR. Scan the QR shown in My QR.',
+                              'সঠিক Tori Member QR নয়। My QR-এর কোড স্ক্যান করুন।'));
+                        }
                       }),
           field(
               widget.kind == 'agent_cashout'

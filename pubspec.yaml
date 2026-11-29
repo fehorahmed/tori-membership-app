@@ -16,6 +16,7 @@ dependencies:
   mobile_scanner: ^7.5.0
   local_auth: ^3.0.2
   flutter_secure_storage: ^11.2.0
+  qr_flutter: ^4.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'models.dart';
+import 'my_qr.dart';
 import 'state.dart';
 import 'ui.dart';
 import 'dialogs.dart';
@@ -49,6 +50,10 @@ class ProfileScreen extends StatelessWidget {
                           Icons.groups_outlined,
                           p,
                           null)
+                    ]),
+                    group(s.tr('MY QR', 'আমার QR'), p, [
+                      profileRow(s.tr('My QR Code', 'আমার QR কোড'),
+                          Icons.qr_code_2, p, () => showMyQr(context, s))
                     ]),
                     group(s.tr('REFERRALS', 'রেফারেল'), p, [
                       profileRow(s.tr('Referral Points', 'রেফারেল পয়েন্ট'),

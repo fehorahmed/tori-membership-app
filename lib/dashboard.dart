@@ -197,27 +197,27 @@ class _HomeScreenState extends State<HomeScreen> {
                           s.isAgent
                               ? s.tr('Member Cash-in', 'মেম্বার ক্যাশ ইন')
                               : s.tr('Send Money', 'সেন্ড মানি'),
+                          if (!s.isAgent)
+                            s.tr('Agent Cash-out', 'এজেন্ট ক্যাশ আউট'),
                           s.tr('Branch Cash-out', 'ব্রাঞ্চ ক্যাশ আউট'),
                           s.tr('My Card', 'আমার কার্ড'),
                           s.tr('Passbook', 'পাসবুক'),
                           s.tr('Statement', 'স্টেটমেন্ট'),
                           s.tr('Referral Points', 'রেফারেল পয়েন্ট'),
                           s.tr('FDR', 'এফডিআর'),
-                          if (!s.isAgent)
-                            s.tr('Agent Cash-out', 'এজেন্ট ক্যাশ আউট')
                         ];
                         final actions = <VoidCallback>[
                           () => s.isAgent
                               ? showAgentMoney(context, s, 'agent_cashin')
                               : showSendMoney(context, s),
+                          if (!s.isAgent)
+                            () => showAgentMoney(context, s, 'agent_cashout'),
                           () => showCashout(context, s),
                           () => showCard(context, s),
                           () => showStatement(context, s),
                           () => showStatement(context, s),
                           () => showReferrals(context, s),
                           () => showFdr(context, s),
-                          if (!s.isAgent)
-                            () => showAgentMoney(context, s, 'agent_cashout'),
                         ];
                         final cardWidth =
                             (constraints.maxWidth - (columns - 1) * 12) /
@@ -254,15 +254,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                   mainAxisExtent: cardHeight),
                           itemBuilder: (_, i) => ServiceTile(
                               label: labels[i],
-                              icon: const [
+                              icon: [
                                 Icons.send_outlined,
+                                if (!s.isAgent) Icons.point_of_sale_outlined,
                                 Icons.qr_code_scanner,
                                 Icons.credit_card_outlined,
                                 Icons.description_outlined,
                                 Icons.receipt_long_outlined,
                                 Icons.stars_outlined,
-                                Icons.account_balance_outlined,
-                                Icons.point_of_sale_outlined
+                                Icons.account_balance_outlined
                               ][i],
                               color: p.primary,
                               p: p,

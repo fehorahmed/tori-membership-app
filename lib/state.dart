@@ -121,6 +121,7 @@ class ToriState extends ChangeNotifier {
   bool kycReminderShown = false;
 
   void logout() {
+    tab = AppNavTab.HOME;
     balance = 0;
     accounts = [];
     dashboardBalanceLoaded = false;
@@ -145,6 +146,7 @@ class ToriState extends ChangeNotifier {
       ? value.length >= 4 && value.length <= 6
       : value == securityPin;
   void login() {
+    tab = AppNavTab.HOME;
     balance = 0;
     accounts = [];
     dashboardBalanceLoaded = false;
