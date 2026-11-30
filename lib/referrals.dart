@@ -10,7 +10,8 @@ Future<void> showReferrals(BuildContext context, ToriState state) async {
       context,
       state,
       state.tr('Referral Points', 'রেফারেল পয়েন্ট'),
-      (_) => ReferralPointsPage(state: state));
+      (_) => ReferralPointsPage(state: state),
+      accent: const Color(0xFFDB2777));
   await state.loadDashboardData();
 }
 
@@ -69,7 +70,8 @@ class _ReferralPointsPageState extends State<ReferralPointsPage> {
         data = next;
         final page = next['history'] as Map?;
         history = List<Map<String, dynamic>>.from(
-            ((page?['data'] ?? []) as List).map((row) => Map<String, dynamic>.from(row)));
+            ((page?['data'] ?? []) as List)
+                .map((row) => Map<String, dynamic>.from(row)));
         historyPage = (page?['current_page'] as num?)?.toInt() ?? 1;
         historyLastPage = (page?['last_page'] as num?)?.toInt() ?? 1;
         historyLoading = false;
@@ -212,11 +214,13 @@ class _ReferralPointsPageState extends State<ReferralPointsPage> {
       historyLoading = false;
       if (result['success'] == true) {
         final page = Map<String, dynamic>.from(result['data']);
-        history = List<Map<String, dynamic>>.from((page['data'] as List).map((r) => Map<String, dynamic>.from(r)));
+        history = List<Map<String, dynamic>>.from(
+            (page['data'] as List).map((r) => Map<String, dynamic>.from(r)));
         historyPage = (page['current_page'] as num).toInt();
         historyLastPage = (page['last_page'] as num).toInt();
       } else {
-        historyError = result['message']?.toString() ?? s.tr('Unable to load history.', 'ইতিহাস লোড করা যায়নি।');
+        historyError = result['message']?.toString() ??
+            s.tr('Unable to load history.', 'ইতিহাস লোড করা যায়নি।');
       }
     });
   }
@@ -224,8 +228,12 @@ class _ReferralPointsPageState extends State<ReferralPointsPage> {
   Future<void> loadMoreHistory() async {
     if (historyLoading || historyPage >= historyLastPage) return;
     final generation = historyGeneration;
-    setState(() { historyLoading = true; historyError = null; });
-    final result = await service.history(lang, historyPage + 1, period: historyPeriod);
+    setState(() {
+      historyLoading = true;
+      historyError = null;
+    });
+    final result =
+        await service.history(lang, historyPage + 1, period: historyPeriod);
     if (!mounted || generation != historyGeneration) return;
     setState(() {
       historyLoading = false;
@@ -238,7 +246,8 @@ class _ReferralPointsPageState extends State<ReferralPointsPage> {
         historyPage = (page['current_page'] as num).toInt();
         historyLastPage = (page['last_page'] as num).toInt();
       } else {
-        historyError = result['message']?.toString() ?? s.tr('Unable to load history.', 'ইতিহাস লোড করা যায়নি।');
+        historyError = result['message']?.toString() ??
+            s.tr('Unable to load history.', 'ইতিহাস লোড করা যায়নি।');
       }
     });
   }
@@ -253,25 +262,45 @@ class _ReferralPointsPageState extends State<ReferralPointsPage> {
         for (final period in ['all', 'today', 'weekly', 'monthly'])
           ChoiceChip(
               label: Text(s.tr(
-                  {'all': 'All', 'today': 'Today', 'weekly': 'Weekly', 'monthly': 'Monthly'}[period]!,
-                  {'all': 'সব', 'today': 'আজ', 'weekly': 'এই সপ্তাহ', 'monthly': 'এই মাস'}[period]!)),
+                  {
+                    'all': 'All',
+                    'today': 'Today',
+                    'weekly': 'Weekly',
+                    'monthly': 'Monthly'
+                  }[period]!,
+                  {
+                    'all': 'সব',
+                    'today': 'আজ',
+                    'weekly': 'এই সপ্তাহ',
+                    'monthly': 'এই মাস'
+                  }[period]!)),
               selected: historyPeriod == period,
               onSelected: (_) => filterHistory(period)),
       ]),
       const SizedBox(height: 8),
       if (historyLoading && history.isEmpty)
-        const Padding(padding: EdgeInsets.all(16), child: Center(child: CircularProgressIndicator())),
+        const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator())),
       if (history.isEmpty && !historyLoading && historyError == null)
-        Padding(padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(s.tr('No point transactions yet.', 'এখনও কোনো পয়েন্ট লেনদেন নেই।'))),
+        Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(s.tr(
+                'No point transactions yet.', 'এখনও কোনো পয়েন্ট লেনদেন নেই।'))),
       for (final row in history) historyTile(row),
       if (historyError != null) ...[
         Text(historyError!, style: const TextStyle(color: Colors.red)),
-        if (history.isEmpty) TextButton(onPressed: () => filterHistory(historyPeriod), child: Text(s.tr('Retry', 'আবার চেষ্টা করুন'))),
+        if (history.isEmpty)
+          TextButton(
+              onPressed: () => filterHistory(historyPeriod),
+              child: Text(s.tr('Retry', 'আবার চেষ্টা করুন'))),
       ],
       if (historyPage < historyLastPage)
-        TextButton(onPressed: historyLoading ? null : loadMoreHistory,
-            child: Text(historyLoading ? s.tr('Loading…', 'লোড হচ্ছে…') : s.tr('Load more', 'আরও দেখুন'))),
+        TextButton(
+            onPressed: historyLoading ? null : loadMoreHistory,
+            child: Text(historyLoading
+                ? s.tr('Loading…', 'লোড হচ্ছে…')
+                : s.tr('Load more', 'আরও দেখুন'))),
     ]);
   }
 
@@ -288,18 +317,24 @@ class _ReferralPointsPageState extends State<ReferralPointsPage> {
     final date = DateTime.tryParse('${row['created_at']}');
     final details = <String>[
       if (row['order_no'] != null) '${row['order_no']}',
-      if (row['reference'] != null && '${row['reference']}'.isNotEmpty) '${row['reference']}',
+      if (row['reference'] != null && '${row['reference']}'.isNotEmpty)
+        '${row['reference']}',
       if (row['amount'] != null) 'Tk ${row['amount']}',
-      if (row['point_value'] != null) '${s.tr('1 point', '১ পয়েন্ট')} = Tk ${row['point_value']}',
-      if (date != null) DateFormat('dd MMM yyyy, hh:mm a').format(date.toLocal()),
+      if (row['point_value'] != null)
+        '${s.tr('1 point', '১ পয়েন্ট')} = Tk ${row['point_value']}',
+      if (date != null)
+        DateFormat('dd MMM yyyy, hh:mm a').format(date.toLocal()),
     ];
     return ListTile(
-      key: ValueKey(row['id']), contentPadding: const EdgeInsets.symmetric(vertical: 4),
-      leading: CircleAvatar(backgroundColor: color.withValues(alpha: 0.10),
+      key: ValueKey(row['id']),
+      contentPadding: const EdgeInsets.symmetric(vertical: 4),
+      leading: CircleAvatar(
+          backgroundColor: color.withValues(alpha: 0.10),
           child: Icon(credit ? Icons.add : Icons.remove, color: color)),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Text(details.join(' · ')),
-      trailing: Text('${credit ? '+' : '-'}${NumberFormat('#,##0.######').format(value)}',
+      trailing: Text(
+          '${credit ? '+' : '-'}${NumberFormat('#,##0.######').format(value)}',
           style: TextStyle(color: color, fontWeight: FontWeight.bold)),
       isThreeLine: details.length > 2,
     );
@@ -336,42 +371,43 @@ class _ReferralPointsPageState extends State<ReferralPointsPage> {
                     'Points are earned after your referred member pays the full registration fee. You can use points to shop on the ecommerce website.',
                     'আপনার রেফার করা মেম্বারের সম্পূর্ণ নিবন্ধন ফি কাটা হলে পয়েন্ট পাবেন। পয়েন্ট দিয়ে ইকমার্স ওয়েবসাইটে কেনাকাটা করতে পারবেন।')),
                 if (_showRedemption) ...[
-                if (data!['enabled'] != true)
-                  Text(s.tr('Redemption is currently unavailable.',
-                      'রিডিম বর্তমানে বন্ধ আছে।')),
-                if (pending != null)
-                  Text(s.tr(
-                      'An earlier redemption is awaiting confirmation. Retry the same request with your PIN.',
-                      'আগের রিডিমের ফলাফল নিশ্চিত হয়নি। পিন দিয়ে একই অনুরোধ আবার চেষ্টা করুন।')),
-                const SizedBox(height: 16),
-                TextField(
-                    controller: points,
-                    enabled: !busy && pending == null,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    maxLength: 7,
-                    decoration: InputDecoration(
-                        labelText: s.tr('Points to redeem', 'রিডিমের পয়েন্ট'))),
-                TextField(
-                    controller: pin,
-                    enabled: !busy,
-                    obscureText: true,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    maxLength: 6,
-                    decoration: InputDecoration(
-                        labelText: s.tr('Transaction PIN', 'লেনদেনের পিন'))),
-                FilledButton(
-                    onPressed:
-                        busy || (data!['enabled'] != true && pending == null)
-                            ? null
-                            : redeem,
-                    child: Text(busy
-                        ? s.tr('Processing…', 'প্রক্রিয়াধীন…')
-                        : pending != null
-                            ? s.tr('Retry redemption', 'আবার চেষ্টা করুন')
-                            : s.tr('Redeem to savings',
-                                'সঞ্চয় হিসাবে রিডিম করুন'))),
+                  if (data!['enabled'] != true)
+                    Text(s.tr('Redemption is currently unavailable.',
+                        'রিডিম বর্তমানে বন্ধ আছে।')),
+                  if (pending != null)
+                    Text(s.tr(
+                        'An earlier redemption is awaiting confirmation. Retry the same request with your PIN.',
+                        'আগের রিডিমের ফলাফল নিশ্চিত হয়নি। পিন দিয়ে একই অনুরোধ আবার চেষ্টা করুন।')),
+                  const SizedBox(height: 16),
+                  TextField(
+                      controller: points,
+                      enabled: !busy && pending == null,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 7,
+                      decoration: InputDecoration(
+                          labelText:
+                              s.tr('Points to redeem', 'রিডিমের পয়েন্ট'))),
+                  TextField(
+                      controller: pin,
+                      enabled: !busy,
+                      obscureText: true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 6,
+                      decoration: InputDecoration(
+                          labelText: s.tr('Transaction PIN', 'লেনদেনের পিন'))),
+                  FilledButton(
+                      onPressed:
+                          busy || (data!['enabled'] != true && pending == null)
+                              ? null
+                              : redeem,
+                      child: Text(busy
+                          ? s.tr('Processing…', 'প্রক্রিয়াধীন…')
+                          : pending != null
+                              ? s.tr('Retry redemption', 'আবার চেষ্টা করুন')
+                              : s.tr('Redeem to savings',
+                                  'সঞ্চয় হিসাবে রিডিম করুন'))),
                 ],
                 const SizedBox(height: 24),
                 if (data!['milestones'] is Map) milestoneSection(),

@@ -1,3 +1,4 @@
+import 'ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'services/fdr_service.dart';
@@ -48,98 +49,112 @@ class _FdrPageState extends State<FdrPage> {
   @override
   Widget build(BuildContext context) {
     final s = widget.state;
-    return Scaffold(
-        appBar: AppBar(
-            title: Text(s.tr('Fixed Deposit (FDR)', 'স্থায়ী আমানত (FDR)'))),
-        body: loading
-            ? const Center(child: CircularProgressIndicator())
-            : RefreshIndicator(
-                onRefresh: load,
-                child: ListView(padding: const EdgeInsets.all(16), children: [
-                  if (error != null)
-                    Text(error!, style: const TextStyle(color: Colors.red)),
-                  if (data != null) ...[
-                    Text('Available savings: ৳ ${data!['available_balance']}',
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    if (data!['kyc_approved'] != true)
-                      const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 12),
-                          child: Text(
-                              'Approved KYC is required to open or request encashment of an FDR.',
-                              style: TextStyle(color: Colors.red))),
-                    const SizedBox(height: 16),
-                    const Text('My FDR accounts',
-                        style: TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.bold)),
-                    if ((data!['accounts'] as List).isEmpty)
-                      const Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text('No FDR account yet.')),
-                    for (final a in data!['accounts'])
-                      Card(
-                          child: ListTile(
-                              title: Text('${a['fdr_no']} · ${a['status']}'),
-                              subtitle: Text(
-                                  '${a['scheme']?['name'] ?? 'FDR'}\nPrincipal: ৳ ${a['principal_amount']}\nMaturity: ${a['maturity_date']}'),
-                              isThreeLine: true,
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () async {
-                                await Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) => FdrDetails(
-                                            api: api,
-                                            id: a['id'],
-                                            kyc: data!['kyc_approved'] ==
-                                                true)));
-                                load();
-                              })),
-                    const SizedBox(height: 20),
-                    const Text('Available schemes',
-                        style: TextStyle(
-                            fontSize: 20, fontWeight: FontWeight.bold)),
-                    if ((data!['schemes'] as List).isEmpty)
-                      const Text('No app scheme is available currently.'),
-                    for (final scheme in data!['schemes'])
-                      Card(
-                          child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(scheme['name'],
-                                        style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold)),
-                                    Text(
-                                        '${scheme['duration']} months · Annual rate ${scheme['interest_rate']}%\nMinimum ৳ ${scheme['min_amount']}${scheme['max_amount'] == null ? '' : ' · Maximum ৳ ${scheme['max_amount']}'}\nPremature penalty: ${scheme['penalty_rate'] ?? 0}% of principal'),
-                                    const SizedBox(height: 8),
-                                    FilledButton(
-                                        onPressed: data!['kyc_approved'] != true
-                                            ? null
-                                            : () async {
-                                                await Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                        builder: (_) => FdrOpenPage(
-                                                            api: api,
-                                                            scheme: Map<String,
-                                                                    dynamic>.from(
-                                                                scheme),
-                                                            nominees: data![
-                                                                'nominees'],
-                                                            frequencies: List<
-                                                                    String>.from(
-                                                                data![
-                                                                    'frequencies']))));
-                                                load();
-                                              },
-                                        child:
-                                            const Text('Open using savings')),
-                                  ]))),
-                  ] else
-                    TextButton(onPressed: load, child: const Text('Retry')),
-                ])));
+    return Theme(
+        data: featureTheme(context, const Color(0xFF059669)),
+        child: Scaffold(
+            appBar: featureAppBar(
+                s.tr('Fixed Deposit (FDR)', 'স্থায়ী আমানত (FDR)'),
+                Palette(s.dark),
+                const Color(0xFF059669)),
+            body: loading
+                ? const Center(child: CircularProgressIndicator())
+                : RefreshIndicator(
+                    onRefresh: load,
+                    child:
+                        ListView(padding: const EdgeInsets.all(16), children: [
+                      if (error != null)
+                        Text(error!, style: const TextStyle(color: Colors.red)),
+                      if (data != null) ...[
+                        featureBanner(
+                            Palette(s.dark),
+                            '৳ ${data!['available_balance']}',
+                            Icons.savings_outlined,
+                            const Color(0xFF059669),
+                            subtitle: s.tr(
+                                'Available savings', 'ব্যবহারযোগ্য সঞ্চয়')),
+                        if (data!['kyc_approved'] != true)
+                          const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                              child: Text(
+                                  'Approved KYC is required to open or request encashment of an FDR.',
+                                  style: TextStyle(color: Colors.red))),
+                        const SizedBox(height: 16),
+                        const Text('My FDR accounts',
+                            style: TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold)),
+                        if ((data!['accounts'] as List).isEmpty)
+                          const Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Text('No FDR account yet.')),
+                        for (final a in data!['accounts'])
+                          Card(
+                              child: ListTile(
+                                  title:
+                                      Text('${a['fdr_no']} · ${a['status']}'),
+                                  subtitle: Text(
+                                      '${a['scheme']?['name'] ?? 'FDR'}\nPrincipal: ৳ ${a['principal_amount']}\nMaturity: ${a['maturity_date']}'),
+                                  isThreeLine: true,
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () async {
+                                    await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (_) => FdrDetails(
+                                                api: api,
+                                                id: a['id'],
+                                                kyc: data!['kyc_approved'] ==
+                                                    true)));
+                                    load();
+                                  })),
+                        const SizedBox(height: 20),
+                        const Text('Available schemes',
+                            style: TextStyle(
+                                fontSize: 20, fontWeight: FontWeight.bold)),
+                        if ((data!['schemes'] as List).isEmpty)
+                          const Text('No app scheme is available currently.'),
+                        for (final scheme in data!['schemes'])
+                          Card(
+                              child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(scheme['name'],
+                                            style: const TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold)),
+                                        Text(
+                                            '${scheme['duration']} months · Annual rate ${scheme['interest_rate']}%\nMinimum ৳ ${scheme['min_amount']}${scheme['max_amount'] == null ? '' : ' · Maximum ৳ ${scheme['max_amount']}'}\nPremature penalty: ${scheme['penalty_rate'] ?? 0}% of principal'),
+                                        const SizedBox(height: 8),
+                                        FilledButton(
+                                            onPressed:
+                                                data!['kyc_approved'] != true
+                                                    ? null
+                                                    : () async {
+                                                        await Navigator.push(
+                                                            context,
+                                                            MaterialPageRoute(
+                                                                builder: (_) => FdrOpenPage(
+                                                                    api: api,
+                                                                    scheme: Map<
+                                                                            String,
+                                                                            dynamic>.from(
+                                                                        scheme),
+                                                                    nominees: data![
+                                                                        'nominees'],
+                                                                    frequencies: List<
+                                                                            String>.from(
+                                                                        data![
+                                                                            'frequencies']))));
+                                                        load();
+                                                      },
+                                            child: const Text(
+                                                'Open using savings')),
+                                      ]))),
+                      ] else
+                        TextButton(onPressed: load, child: const Text('Retry')),
+                    ]))));
   }
 }
 
@@ -147,7 +162,9 @@ Future<String?> fdrPin(BuildContext context) async {
   String value = '';
   return showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => Theme(
+          data: featureTheme(ctx, const Color(0xFF059669)),
+          child: AlertDialog(
               title: const Text('Confirm with transaction PIN'),
               content: TextField(
                   obscureText: true,
@@ -165,7 +182,7 @@ Future<String?> fdrPin(BuildContext context) async {
                       if (value.length == 6) Navigator.pop(ctx, value);
                     },
                     child: const Text('Confirm'))
-              ]));
+              ])));
 }
 
 class FdrOpenPage extends StatefulWidget {
@@ -255,62 +272,88 @@ class _FdrOpenPageState extends State<FdrOpenPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(title: Text(widget.scheme['name'])),
-      body: ListView(padding: const EdgeInsets.all(20), children: [
-        Text(
-            'Annual rate: ${widget.scheme['interest_rate']}% · ${widget.scheme['duration']} months'),
-        TextField(
-            controller: amount,
-            enabled: !busy,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration:
-                const InputDecoration(labelText: 'Principal amount (Tk)'),
-            onChanged: (_) => changed()),
-        DropdownButtonFormField<String>(
-            initialValue: 'At Maturity',
-            isExpanded: true,
-            decoration: InputDecoration(labelText: 'Interest payout'),
-            items: [
-              DropdownMenuItem(value: 'At Maturity', child: Text('At Maturity'))
+  Widget build(BuildContext context) => Theme(
+      data: featureTheme(context, const Color(0xFF059669)),
+      child: Scaffold(
+          appBar: featureAppBar(
+              widget.scheme['name'],
+              Palette(Theme.of(context).brightness == Brightness.dark),
+              const Color(0xFF059669)),
+          body: ListView(padding: const EdgeInsets.all(20), children: [
+            featureBanner(
+                Palette(Theme.of(context).brightness == Brightness.dark),
+                'Annual rate: ${widget.scheme['interest_rate']}%',
+                Icons.savings_outlined,
+                const Color(0xFF059669),
+                subtitle:
+                    '${widget.scheme['duration']} months · Pay from savings'),
+            const SizedBox(height: 24),
+            TextField(
+                controller: amount,
+                enabled: !busy,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration: const InputDecoration(
+                    labelText: 'Principal amount (Tk)',
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    hintText: 'Enter amount'),
+                onChanged: (_) => changed()),
+            const SizedBox(height: 24),
+            DropdownButtonFormField<String>(
+                initialValue: 'At Maturity',
+                isExpanded: true,
+                decoration: const InputDecoration(
+                    labelText: 'Interest payout',
+                    floatingLabelBehavior: FloatingLabelBehavior.always),
+                items: [
+                  DropdownMenuItem(
+                      value: 'At Maturity', child: Text('At Maturity'))
+                ],
+                onChanged: null),
+            if (widget.nominees.isNotEmpty) ...[
+              const SizedBox(height: 24),
+              DropdownButtonFormField<int>(
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                      labelText: 'Nominee (optional, 100% share)',
+                      floatingLabelBehavior: FloatingLabelBehavior.always),
+                  items: [
+                    const DropdownMenuItem<int>(
+                        value: null, child: Text('No nominee')),
+                    for (final n in widget.nominees)
+                      DropdownMenuItem<int>(
+                          value: n['id'], child: Text(n['name']))
+                  ],
+                  onChanged: busy
+                      ? null
+                      : (v) {
+                          nominee = v;
+                          changed();
+                        }),
             ],
-            onChanged: null),
-        if (widget.nominees.isNotEmpty)
-          DropdownButtonFormField<int>(
-              isExpanded: true,
-              decoration: const InputDecoration(
-                  labelText: 'Nominee (optional, 100% share)'),
-              items: [
-                const DropdownMenuItem<int>(
-                    value: null, child: Text('No nominee')),
-                for (final n in widget.nominees)
-                  DropdownMenuItem<int>(value: n['id'], child: Text(n['name']))
-              ],
-              onChanged: busy
-                  ? null
-                  : (v) {
-                      nominee = v;
-                      changed();
-                    }),
-        const SizedBox(height: 16),
-        if (error != null)
-          Text(error!, style: const TextStyle(color: Colors.red)),
-        FilledButton(
-            onPressed: busy ? null : preview,
-            child: Text(busy ? 'Please wait…' : 'Review FDR')),
-        if (quote != null) ...[
-          const Divider(),
-          Text(
-              'Savings deduction: ৳ ${quote!['principal']}\nTerm interest: ৳ ${quote!['term_interest']}\nTotal across the term: ৳ ${quote!['total_term_value']}\nOpening: ${quote!['opening_date']}\nMaturity: ${quote!['maturity_date']}'),
-          const Text('Interest is payable at maturity. Auto-renewal is off.'),
-          const SizedBox(height: 12),
-          Text(quote!['terms']),
-          const SizedBox(height: 12),
-          FilledButton(
-              onPressed: busy ? null : open,
-              child: const Text('Pay from savings & activate')),
-        ],
-      ]));
+            const SizedBox(height: 24),
+            if (error != null)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child:
+                      Text(error!, style: const TextStyle(color: Colors.red))),
+            FilledButton(
+                onPressed: busy ? null : preview,
+                child: Text(busy ? 'Please wait…' : 'Review FDR')),
+            if (quote != null) ...[
+              const Divider(),
+              Text(
+                  'Savings deduction: ৳ ${quote!['principal']}\nTerm interest: ৳ ${quote!['term_interest']}\nTotal across the term: ৳ ${quote!['total_term_value']}\nOpening: ${quote!['opening_date']}\nMaturity: ${quote!['maturity_date']}'),
+              const Text(
+                  'Interest is payable at maturity. Auto-renewal is off.'),
+              const SizedBox(height: 12),
+              Text(quote!['terms']),
+              const SizedBox(height: 12),
+              FilledButton(
+                  onPressed: busy ? null : open,
+                  child: const Text('Pay from savings & activate')),
+            ],
+          ])));
 }
 
 class FdrDetails extends StatefulWidget {
@@ -369,53 +412,58 @@ class _FdrDetailsState extends State<FdrDetails> {
     final q = data?['settlement'];
     final pending =
         (data?['requests'] as List? ?? []).any((r) => r['status'] == 'Pending');
-    return Scaffold(
-        appBar: AppBar(title: const Text('FDR details')),
-        body: ListView(padding: const EdgeInsets.all(20), children: [
-          if (error != null)
-            Text(error!, style: const TextStyle(color: Colors.red)),
-          if (a == null)
-            TextButton(onPressed: load, child: const Text('Load details'))
-          else ...[
-            Text('${a['fdr_no']} · ${a['status']}',
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            Text(
-                'Principal: ৳ ${a['principal_amount']}\nAnnual rate: ${a['interest_rate']}%\nMaturity: ${a['maturity_date']}\nPayout: ${a['interest_payout_frequency']}\nRenewals: ${a['renewal_count']}'),
-            if (q != null) ...[
-              const Divider(),
-              const Text('Encashment preview',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              Text(
-                  'As of business date: ${q['date']}\nEarned interest: ৳ ${q['earned_interest']}\nAlready paid: ৳ ${q['paid_interest']}\nPenalty: ৳ ${q['penalty_amount']}\nReturn to savings: ৳ ${q['net_payable']}'),
-              const Text(
-                  'Funds return only after admin approval. Final settlement is recalculated on approval.'),
-              if (pending)
-                const Text('Encashment: Pending admin approval',
-                    style: TextStyle(color: Colors.orange))
-              else
-                FilledButton(
-                    onPressed: busy || !widget.kyc ? null : encash,
-                    child: Text(busy
-                        ? 'Please wait…'
-                        : 'Request encashment to savings')),
-            ],
-            const SizedBox(height: 20),
-            const Text('Request history',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            for (final r in data!['requests'])
-              ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${r['status']} · ${r['requested_date']}'),
-                  subtitle: Text(r['review_note'] ?? '')),
-            const Text('Transaction history',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            for (final t in a['transactions'])
-              ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text('${t['type']} · ৳ ${t['amount']}'),
-                  subtitle: Text('${t['date']}\n${t['note'] ?? ''}')),
-          ],
-        ]));
+    return Theme(
+        data: featureTheme(context, const Color(0xFF059669)),
+        child: Scaffold(
+            appBar: featureAppBar(
+                'FDR details',
+                Palette(Theme.of(context).brightness == Brightness.dark),
+                const Color(0xFF059669)),
+            body: ListView(padding: const EdgeInsets.all(20), children: [
+              if (error != null)
+                Text(error!, style: const TextStyle(color: Colors.red)),
+              if (a == null)
+                TextButton(onPressed: load, child: const Text('Load details'))
+              else ...[
+                Text('${a['fdr_no']} · ${a['status']}',
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold)),
+                Text(
+                    'Principal: ৳ ${a['principal_amount']}\nAnnual rate: ${a['interest_rate']}%\nMaturity: ${a['maturity_date']}\nPayout: ${a['interest_payout_frequency']}\nRenewals: ${a['renewal_count']}'),
+                if (q != null) ...[
+                  const Divider(),
+                  const Text('Encashment preview',
+                      style: TextStyle(fontWeight: FontWeight.bold)),
+                  Text(
+                      'As of business date: ${q['date']}\nEarned interest: ৳ ${q['earned_interest']}\nAlready paid: ৳ ${q['paid_interest']}\nPenalty: ৳ ${q['penalty_amount']}\nReturn to savings: ৳ ${q['net_payable']}'),
+                  const Text(
+                      'Funds return only after admin approval. Final settlement is recalculated on approval.'),
+                  if (pending)
+                    const Text('Encashment: Pending admin approval',
+                        style: TextStyle(color: Colors.orange))
+                  else
+                    FilledButton(
+                        onPressed: busy || !widget.kyc ? null : encash,
+                        child: Text(busy
+                            ? 'Please wait…'
+                            : 'Request encashment to savings')),
+                ],
+                const SizedBox(height: 20),
+                const Text('Request history',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                for (final r in data!['requests'])
+                  ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${r['status']} · ${r['requested_date']}'),
+                      subtitle: Text(r['review_note'] ?? '')),
+                const Text('Transaction history',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
+                for (final t in a['transactions'])
+                  ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text('${t['type']} · ৳ ${t['amount']}'),
+                      subtitle: Text('${t['date']}\n${t['note'] ?? ''}')),
+              ],
+            ])));
   }
 }

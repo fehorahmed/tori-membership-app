@@ -28,8 +28,9 @@ class ProfileScreen extends StatelessWidget {
                 roundIcon(Icons.arrow_back, p,
                     onTap: () => s.navigate(AppNavTab.HOME)),
                 hgap(12),
-                Expanded(child: text(s.tr('My Profile', 'আমার প্রোফাইল'),
-                    size: 20, color: p.ink, family: 'PlusJakartaSans'))
+                Expanded(
+                    child: text(s.tr('My Profile', 'আমার প্রোফাইল'),
+                        size: 20, color: p.ink, family: 'PlusJakartaSans'))
               ])),
           Expanded(
               child: SingleChildScrollView(
@@ -45,11 +46,8 @@ class ProfileScreen extends StatelessWidget {
                       profileRow(s.tr('KYC Status', 'কেওয়াইসি স্ট্যাটাস'),
                           Icons.shield_outlined, p, () => showKyc(context, s),
                           badge: kycLabel(s, s.profile.kycStatus)),
-                      profileRow(
-                          s.tr('Nominee Information', 'নমিনী তথ্য'),
-                          Icons.groups_outlined,
-                          p,
-                          null)
+                      profileRow(s.tr('Nominee Information', 'নমিনী তথ্য'),
+                          Icons.groups_outlined, p, null)
                     ]),
                     group(s.tr('MY QR', 'আমার QR'), p, [
                       profileRow(s.tr('My QR Code', 'আমার QR কোড'),
@@ -58,31 +56,62 @@ class ProfileScreen extends StatelessWidget {
                     group(s.tr('REFERRALS', 'রেফারেল'), p, [
                       profileRow(s.tr('Referral Points', 'রেফারেল পয়েন্ট'),
                           Icons.redeem, p, () => showReferrals(context, s)),
-                      Builder(builder: (shareContext) => profileRow(
-                          s.tr('Share Referral Link', 'রেফারেল লিংক শেয়ার করুন'),
-                          Icons.share_outlined, p,
-                          s.profile.mfiId.trim().isEmpty ? null : () async {
-                            try {
-                              final link = ReferralShareService.link(s.profile.mfiId);
-                              final shared = await ReferralShareService.share(
-                                  '${s.tr('Join Tori Member using my referral link:', 'আমার রেফারেল লিংক দিয়ে Tori Member-এ নিবন্ধন করুন:')}\n$link');
-                              if (!shareContext.mounted) return;
-                              if (!shared) toast(shareContext, s.tr('Referral link copied. Paste it to share.', 'রেফারেল লিংক কপি হয়েছে। পেস্ট করে শেয়ার করুন।'));
-                            } catch (_) {
-                              if (shareContext.mounted) toast(shareContext, s.tr('Unable to share referral link. Please try again.', 'রেফারেল লিংক শেয়ার করা যায়নি। আবার চেষ্টা করুন।'));
-                            }
-                          })),
+                      Builder(
+                          builder: (shareContext) => profileRow(
+                              s.tr('Share Referral Link',
+                                  'রেফারেল লিংক শেয়ার করুন'),
+                              Icons.share_outlined,
+                              p,
+                              s.profile.mfiId.trim().isEmpty
+                                  ? null
+                                  : () async {
+                                      try {
+                                        final link = ReferralShareService.link(
+                                            s.profile.mfiId);
+                                        final shared =
+                                            await ReferralShareService.share(
+                                                '${s.tr('Join Tori Member using my referral link:', 'আমার রেফারেল লিংক দিয়ে Tori Member-এ নিবন্ধন করুন:')}\n$link');
+                                        if (!shareContext.mounted) return;
+                                        if (!shared)
+                                          toast(
+                                              shareContext,
+                                              s.tr(
+                                                  'Referral link copied. Paste it to share.',
+                                                  'রেফারেল লিংক কপি হয়েছে। পেস্ট করে শেয়ার করুন।'));
+                                      } catch (_) {
+                                        if (shareContext.mounted)
+                                          toast(
+                                              shareContext,
+                                              s.tr(
+                                                  'Unable to share referral link. Please try again.',
+                                                  'রেফারেল লিংক শেয়ার করা যায়নি। আবার চেষ্টা করুন।'));
+                                      }
+                                    })),
                       profileRow(
                           s.tr('Copy Referral Link', 'রেফারেল লিংক কপি করুন'),
-                          Icons.link, p,
-                          s.profile.mfiId.trim().isEmpty ? null : () async {
-                            try {
-                              await Clipboard.setData(ClipboardData(text: ReferralShareService.link(s.profile.mfiId).toString()));
-                              if (context.mounted) toast(context, s.tr('Referral link copied.', 'রেফারেল লিংক কপি হয়েছে।'));
-                            } catch (_) {
-                              if (context.mounted) toast(context, s.tr('Unable to copy referral link.', 'রেফারেল লিংক কপি করা যায়নি।'));
-                            }
-                          })
+                          Icons.link,
+                          p,
+                          s.profile.mfiId.trim().isEmpty
+                              ? null
+                              : () async {
+                                  try {
+                                    await Clipboard.setData(ClipboardData(
+                                        text: ReferralShareService.link(
+                                                s.profile.mfiId)
+                                            .toString()));
+                                    if (context.mounted)
+                                      toast(
+                                          context,
+                                          s.tr('Referral link copied.',
+                                              'রেফারেল লিংক কপি হয়েছে।'));
+                                  } catch (_) {
+                                    if (context.mounted)
+                                      toast(
+                                          context,
+                                          s.tr('Unable to copy referral link.',
+                                              'রেফারেল লিংক কপি করা যায়নি।'));
+                                  }
+                                })
                     ]),
                     group(s.tr('MY CARD', 'ডিজিটাল কার্ড'), p, [
                       profileRow(s.tr('My Card', 'আমার ডিজিটাল কার্ড'),
@@ -120,11 +149,8 @@ class ProfileScreen extends StatelessWidget {
                               : 'English (US) / বাংলা')
                     ]),
                     group(s.tr('SUPPORT & LEGAL', 'সাপোর্ট ও লিগ্যাল'), p, [
-                      profileRow(
-                          s.tr('Help & Support', 'সহযোগিতা'),
-                          Icons.phone_outlined,
-                          p,
-                          null,
+                      profileRow(s.tr('Help & Support', 'সহযোগিতা'),
+                          Icons.phone_outlined, p, null,
                           badge: 'Priority Support'),
                       profileRow(s.tr('Privacy Policy', 'প্রাইভেসি পলিসি'),
                           Icons.gavel, p, () => showLegal(context, s, false)),
@@ -178,33 +204,47 @@ Widget group(String title, Palette p, List<Widget> children) => stack([
           padding: 0,
           radius: 18)
     ], spacing: 8);
+Color profileAccent(IconData icon) => switch (icon) {
+      Icons.person_outline => const Color(0xFF2563EB),
+      Icons.shield_outlined => const Color(0xFF7C3AED),
+      Icons.redeem || Icons.share_outlined => const Color(0xFFDB2777),
+      Icons.notifications_outlined => const Color(0xFFEA580C),
+      _ => const Color(0xFF0891B2),
+    };
+
 Widget profileRow(String title, IconData icon, Palette p, VoidCallback? tap,
         {String? subtitle, String? badge, Color? tint}) =>
-    Opacity(opacity: tap == null ? .4 : 1, child: InkWell(
-        onTap: tap,
-        child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(children: [
-              Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                      color: (tint ?? p.primary).withValues(alpha: .08),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: p.border)),
-                  child: Icon(icon, color: tint ?? p.primary, size: 18)),
-              hgap(14),
-              Expanded(
-                  child: stack([
-                text(title, color: tint ?? p.ink, size: 14),
-                if (subtitle != null) text(subtitle, size: 11, color: p.muted),
-                if (badge != null)
-                  Align(
-                      alignment: Alignment.centerLeft,
-                      child: pill(badge, p.primary, size: 9))
-              ], spacing: 4)),
-              Icon(Icons.chevron_right, size: 18, color: p.muted)
-            ]))));
+    Opacity(
+        opacity: tap == null ? .4 : 1,
+        child: InkWell(
+            onTap: tap,
+            child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(children: [
+                  Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                          color: (tint ?? profileAccent(icon))
+                              .withValues(alpha: .12),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: p.border)),
+                      child: Icon(icon,
+                          color: tint ?? profileAccent(icon), size: 18)),
+                  hgap(14),
+                  Expanded(
+                      child: stack([
+                    text(title, color: tint ?? p.ink, size: 14),
+                    if (subtitle != null)
+                      text(subtitle, size: 11, color: p.muted),
+                    if (badge != null)
+                      Align(
+                          alignment: Alignment.centerLeft,
+                          child: pill(badge, p.primary, size: 9))
+                  ], spacing: 4)),
+                  Icon(Icons.chevron_right, size: 18, color: p.muted)
+                ]))));
 
 Future<bool> verifyUpdate(
     BuildContext context, ToriState s, String title) async {
@@ -269,12 +309,17 @@ Future<bool> verifyUpdate(
 
 Future<void> showMyProfile(BuildContext context, ToriState s) async {
   await openPage<void>(context, s, s.tr('My Profile', 'আমার প্রোফাইল'),
-      (_) => ProfileDetailsPage(state: s));
+      (_) => ProfileDetailsPage(state: s),
+      accent: const Color(0xFF2563EB));
 }
 
 Future<void> showKyc(BuildContext context, ToriState s) async {
-  await openPage<void>(context, s, s.tr('Profile verification', 'প্রোফাইল যাচাই'),
-      (_) => KycSetupPage(state: s));
+  await openPage<void>(
+      context,
+      s,
+      s.tr('Profile verification', 'প্রোফাইল যাচাই'),
+      (_) => KycSetupPage(state: s),
+      accent: const Color(0xFF7C3AED));
 }
 
 Future<void> showNominee(BuildContext context, ToriState s) async {
@@ -389,31 +434,60 @@ Future<void> showSecurity(BuildContext context, ToriState s) async =>
                   color: p.muted),
               secondary: Icon(Icons.shield_outlined, color: p.primary)),
           FutureBuilder<bool>(
-            future: BiometricService.enabled(s.profile.mobileNumber),
-            builder: (context, snapshot) => SwitchListTile(
-              value: snapshot.data ?? false,
-              onChanged: (enable) async {
-                String? pin;
-                if (enable) {
-                  pin = await showDialog<String>(context: ctx, builder: (dialogContext) {
-                    String value = '';
-                    return AlertDialog(title: const Text('Enable fingerprint login'),
-                      content: TextField(obscureText: true, keyboardType: TextInputType.number, maxLength: 6,
-                        onChanged: (text) => value = text, decoration: const InputDecoration(labelText: 'Current 6-digit PIN')),
-                      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
-                        TextButton(onPressed: () => Navigator.pop(dialogContext, value), child: const Text('Continue'))]);
-                  });
-                  if (pin == null) return;
-                }
-                try {
-                  await BiometricService.configure(s.profile.mobileNumber, enable, pin: pin);
-                  s.setBiometric(enable);
-                  if (ctx.mounted) toast(ctx, enable ? 'Fingerprint login enabled' : 'Fingerprint login disabled');
-                } catch (e) { if (ctx.mounted) toast(ctx, e.toString().replaceFirst('Exception: ', '')); }
-              },
-              title: text(s.tr('Biometric Login', 'বায়োমেট্রিক লগইন'), color: p.ink),
-              subtitle: text('Fingerprint login on this device', size: 11, color: p.muted),
-              secondary: Icon(Icons.fingerprint, color: p.primary))),
+              future: BiometricService.enabled(s.profile.mobileNumber),
+              builder: (context, snapshot) => SwitchListTile(
+                  value: snapshot.data ?? false,
+                  onChanged: (enable) async {
+                    String? pin;
+                    if (enable) {
+                      pin = await showDialog<String>(
+                          context: ctx,
+                          builder: (dialogContext) {
+                            String value = '';
+                            return AlertDialog(
+                                title: const Text('Enable fingerprint login'),
+                                content: TextField(
+                                    obscureText: true,
+                                    keyboardType: TextInputType.number,
+                                    maxLength: 6,
+                                    onChanged: (text) => value = text,
+                                    decoration: const InputDecoration(
+                                        labelText: 'Current 6-digit PIN')),
+                                actions: [
+                                  TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext),
+                                      child: const Text('Cancel')),
+                                  TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(dialogContext, value),
+                                      child: const Text('Continue'))
+                                ]);
+                          });
+                      if (pin == null) return;
+                    }
+                    try {
+                      await BiometricService.configure(
+                          s.profile.mobileNumber, enable,
+                          pin: pin);
+                      s.setBiometric(enable);
+                      if (ctx.mounted)
+                        toast(
+                            ctx,
+                            enable
+                                ? 'Fingerprint login enabled'
+                                : 'Fingerprint login disabled');
+                    } catch (e) {
+                      if (ctx.mounted)
+                        toast(
+                            ctx, e.toString().replaceFirst('Exception: ', ''));
+                    }
+                  },
+                  title: text(s.tr('Biometric Login', 'বায়োমেট্রিক লগইন'),
+                      color: p.ink),
+                  subtitle: text('Fingerprint login on this device',
+                      size: 11, color: p.muted),
+                  secondary: Icon(Icons.fingerprint, color: p.primary))),
           profileRow(s.tr('Transaction PIN', 'ট্রানজেকশন পিন'),
               Icons.pin_outlined, p, () => showChangePin(ctx, s),
               subtitle: s.tr('Change your 6-digit security PIN',
@@ -447,8 +521,7 @@ Future<void> showSecurity(BuildContext context, ToriState s) async =>
                 size: 11, color: p.muted)),
         Center(
             child: text(
-                s.tr(
-                    'TORI MFI Banking is secured as per MRA Guidelines',
+                s.tr('TORI MFI Banking is secured as per MRA Guidelines',
                     'তোরী এমএফআই ব্যাংকিং সিস্টেম এমআরএ গাইডলাইন অনুযায়ী সুরক্ষিত'),
                 size: 11,
                 color: p.muted,
@@ -563,7 +636,8 @@ Future<void> showLegal(BuildContext context, ToriState s, bool terms) async {
           }));
 }
 
-Widget profilePhoto(String source, {double size = 76, Map<String, String>? headers}) {
+Widget profilePhoto(String source,
+    {double size = 76, Map<String, String>? headers}) {
   Widget fallback() => SizedBox(
       width: size,
       height: size,
@@ -597,8 +671,8 @@ Widget profileHero(BuildContext context, ToriState s, Palette p) => ClipRRect(
               decoration: const BoxDecoration(
                   gradient: LinearGradient(colors: [
                 Color(0xFF14B8A6),
-                Color(0xFF0D9488),
-                Color(0xFF10B981)
+                Color(0xFF0891B2),
+                Color(0xFF7C3AED)
               ]))),
           Padding(
               padding: const EdgeInsets.all(16),
@@ -609,7 +683,8 @@ Widget profileHero(BuildContext context, ToriState s, Palette p) => ClipRRect(
                     child: Stack(clipBehavior: Clip.none, children: [
                       ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          child: profilePhoto(s.profile.photoUrl, headers: s.memberImageHeaders)),
+                          child: profilePhoto(s.profile.photoUrl,
+                              headers: s.memberImageHeaders)),
                       Positioned(
                           top: -3,
                           right: -3,
@@ -647,34 +722,50 @@ Widget profileHero(BuildContext context, ToriState s, Palette p) => ClipRRect(
                       size: 18, color: p.ink, family: 'PlusJakartaSans'),
                   Wrap(spacing: 6, runSpacing: 4, children: [
                     pill('★ TORI Prime', const Color(0xFF0F766E), size: 11),
-                    pill(kycLabel(s, s.profile.kycStatus),
-                        s.profile.isVerified ? const Color(0xFF047857) : p.muted,
+                    pill(
+                        kycLabel(s, s.profile.kycStatus),
+                        s.profile.isVerified
+                            ? const Color(0xFF047857)
+                            : p.muted,
                         size: 11)
                   ]),
                   Row(children: [
                     Flexible(
-                        child: text('${s.tr('Your Referral ID', 'আপনার রেফারেল আইডি')}: ${s.profile.mfiId.isEmpty ? s.tr('Not assigned', 'দেওয়া হয়নি') : s.profile.mfiId}',
-                            size: 12, color: p.muted, family: 'monospace')),
+                        child: text(
+                            '${s.tr('Your Referral ID', 'আপনার রেফারেল আইডি')}: ${s.profile.mfiId.isEmpty ? s.tr('Not assigned', 'দেওয়া হয়নি') : s.profile.mfiId}',
+                            size: 12,
+                            color: p.muted,
+                            family: 'monospace')),
                     IconButton(
-                        tooltip: s.tr('Copy referral ID', 'রেফারেল আইডি কপি করুন'),
-                        onPressed: s.profile.mfiId.isEmpty ? null : () {
-                          Clipboard.setData(
-                              ClipboardData(text: s.profile.mfiId));
-                          toast(context, s.tr('Referral ID copied.', 'রেফারেল আইডি কপি হয়েছে।'));
-                        },
+                        tooltip:
+                            s.tr('Copy referral ID', 'রেফারেল আইডি কপি করুন'),
+                        onPressed: s.profile.mfiId.isEmpty
+                            ? null
+                            : () {
+                                Clipboard.setData(
+                                    ClipboardData(text: s.profile.mfiId));
+                                toast(
+                                    context,
+                                    s.tr('Referral ID copied.',
+                                        'রেফারেল আইডি কপি হয়েছে।'));
+                              },
                         constraints:
                             const BoxConstraints(minWidth: 24, minHeight: 24),
                         padding: EdgeInsets.zero,
                         icon: Icon(Icons.copy, size: 14, color: p.primary))
                   ]),
                   if (s.referredBy != null)
-                    text('${s.tr('Referred by', 'রেফার করেছেন')}: ${s.referrerDescription}', size: 12, color: p.muted)
+                    text(
+                        '${s.tr('Referred by', 'রেফার করেছেন')}: ${s.referrerDescription}',
+                        size: 12,
+                        color: p.muted)
                 ], spacing: 4))
               ]))
         ]),
         padding: 0,
         radius: 18));
-Future<void> showPhoto(BuildContext context, ToriState s) => showKyc(context, s);
+Future<void> showPhoto(BuildContext context, ToriState s) =>
+    showKyc(context, s);
 
 Future<void> showCard(BuildContext context, ToriState s) async {
   await openPage<void>(context, s, s.tr('My Card', 'আমার কার্ড'),

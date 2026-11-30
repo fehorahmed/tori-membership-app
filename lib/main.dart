@@ -263,24 +263,34 @@ class _BankRootState extends State<BankRoot> {
             child: InkWell(
                 onTap: i == 1 ? null : () => s.navigate(AppNavTab.values[i]),
                 borderRadius: BorderRadius.circular(40),
-                child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                          const [
-                            Icons.home,
-                            Icons.account_balance_wallet,
-                            Icons.swap_horiz,
-                            Icons.person
-                          ][i],
-                          size: 20,
-                          color: selected ? p.primary : p.muted),
-                      gap(2),
-                      text(label,
-                          size: 10,
-                          color: selected ? p.primary : p.muted,
-                          lines: 1)
-                    ]))));
+                child: Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? p.primary.withValues(alpha: .1)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                              const [
+                                Icons.home,
+                                Icons.account_balance_wallet,
+                                Icons.swap_horiz,
+                                Icons.person
+                              ][i],
+                              size: 20,
+                              color: selected ? p.primary : p.muted),
+                          gap(2),
+                          text(label,
+                              size: 10,
+                              color: selected ? p.primary : p.muted,
+                              lines: 1)
+                        ])))));
   }
 }
 

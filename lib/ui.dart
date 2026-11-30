@@ -4,20 +4,20 @@ import 'state.dart';
 class Palette {
   final bool dark;
   const Palette(this.dark);
-  Color get ground => Color(dark ? 0xFF020617 : 0xFFF8FAFC);
+  Color get ground => Color(dark ? 0xFF020617 : 0xFFF6F7FC);
   Color get surface => Color(dark ? 0xFF0F172A : 0xFFFFFFFF);
   Color get raised => Color(dark ? 0xFF1E293B : 0xFFF1F5F9);
   Color get ink => Color(dark ? 0xFFF8FAFC : 0xFF0F172A);
   Color get muted => Color(dark ? 0xFF94A3B8 : 0xFF64748B);
   Color get border => Color(dark ? 0xFF1E293B : 0xFFE2E8F0);
-  Color get primary => Color(dark ? 0xFF10B981 : 0xFF059669);
+  Color get primary => Color(dark ? 0xFF2DD4BF : 0xFF0F766E);
   Color get error => Color(dark ? 0xFFF43F5E : 0xFFE11D48);
   LinearGradient get background => LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: dark
           ? const [Color(0xFF040812), Color(0xFF081430), Color(0xFF081C28)]
-          : const [Colors.white, Color(0xFFF0F7FF), Color(0xFFE6F3F2)]);
+          : const [Color(0xFFF5F3FF), Color(0xFFF8FAFF), Color(0xFFEFFBF8)]);
 }
 
 TextStyle font(double size,
@@ -107,66 +107,82 @@ Widget roundIcon(IconData icon, Palette p,
             child: Icon(icon, color: tint ?? p.ink, size: size * .5)));
 Widget primary(String label, VoidCallback? action,
         {bool gradient = false,
+        Color? color,
         bool busy = false,
         double height = 52,
         IconData? icon}) =>
-    Opacity(
-        opacity: action == null && !busy ? 0.5 : 1.0,
-        child: Container(
-            height: height,
-            width: double.infinity,
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                gradient: gradient
-                    ? const LinearGradient(colors: [
-                        Color(0xFF0F766E),
-                        Color(0xFF0D9488),
-                        Color(0xFF14B8A6)
-                      ])
-                    : null,
-                color: gradient ? null : const Color(0xFF059669)),
-            child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                    onTap: busy ? null : action,
+    Builder(
+        builder: (context) => Opacity(
+            opacity: action == null && !busy ? 0.5 : 1.0,
+            child: Container(
+                height: height,
+                width: double.infinity,
+                decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    child: Center(
-                        child: busy
-                            ? const SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                    color: Colors.white, strokeWidth: 2))
-                            : Row(mainAxisSize: MainAxisSize.min, children: [
-                                Flexible(
-                                    child: text(label,
-                                        size: 15,
-                                        color: Colors.white,
-                                        align: TextAlign.center,
-                                        family: 'PlusJakartaSans')),
-                                if (icon != null) ...[
-                                  hgap(),
-                                  Icon(icon, color: Colors.white, size: 18)
-                                ]
-                              ]))))));
+                    gradient: gradient
+                        ? const LinearGradient(colors: [
+                            Color(0xFF0F766E),
+                            Color(0xFF0891B2),
+                            Color(0xFF4F46E5)
+                          ])
+                        : null,
+                    color: gradient
+                        ? null
+                        : color ??
+                            Theme.of(context)
+                                .filledButtonTheme
+                                .style
+                                ?.backgroundColor
+                                ?.resolve({}) ??
+                            Theme.of(context).colorScheme.primary),
+                child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                        onTap: busy ? null : action,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Center(
+                            child: busy
+                                ? const SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: CircularProgressIndicator(
+                                        color: Colors.white, strokeWidth: 2))
+                                : Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                        Flexible(
+                                            child: text(label,
+                                                size: 15,
+                                                color: Colors.white,
+                                                align: TextAlign.center,
+                                                family: 'PlusJakartaSans')),
+                                        if (icon != null) ...[
+                                          hgap(),
+                                          Icon(icon,
+                                              color: Colors.white, size: 18)
+                                        ]
+                                      ])))))));
 Widget secondary(String label, VoidCallback? action, Palette p,
         {IconData? icon}) =>
-    SizedBox(
-        width: double.infinity,
-        height: 48,
-        child: OutlinedButton(
-            onPressed: action,
-            style: OutlinedButton.styleFrom(
-                foregroundColor: p.primary,
-                side: BorderSide(color: p.border),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12))),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (icon != null) ...[Icon(icon, size: 18), hgap()],
-              Flexible(
-                  child: text(label,
-                      size: 13, color: p.primary, align: TextAlign.center))
-            ])));
+    Builder(
+        builder: (context) => SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton(
+                onPressed: action,
+                style: OutlinedButton.styleFrom(
+                    foregroundColor: Theme.of(context).colorScheme.primary,
+                    side: BorderSide(color: p.border),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12))),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (icon != null) ...[Icon(icon, size: 18), hgap()],
+                  Flexible(
+                      child: text(label,
+                          size: 13,
+                          color: Theme.of(context).colorScheme.primary,
+                          align: TextAlign.center))
+                ]))));
 Widget link(String value, VoidCallback? action,
         {Color color = const Color(0xFF0D9488), double size = 12}) =>
     Opacity(
@@ -267,6 +283,103 @@ Widget tabs(
                                     : p.muted,
                             align: TextAlign.center))))
         ]));
+
+/// Use a page's accent for every native/custom action, including dialogs.
+ThemeData featureTheme(BuildContext context, Color accent) {
+  final theme = Theme.of(context);
+  final dark = theme.brightness == Brightness.dark;
+  final ink = dark ? Color.lerp(accent, Colors.white, .4)! : accent;
+  final fill = Color.lerp(accent, Colors.black, .1)!;
+  return theme.copyWith(
+    colorScheme: theme.colorScheme
+        .copyWith(primary: ink, onPrimary: dark ? Colors.black : Colors.white),
+    filledButtonTheme: FilledButtonThemeData(
+        style: (theme.filledButtonTheme.style ?? const ButtonStyle())
+            .merge(FilledButton.styleFrom(
+      backgroundColor: fill,
+      foregroundColor: Colors.white,
+      disabledBackgroundColor: fill.withValues(alpha: .16),
+      disabledForegroundColor: ink.withValues(alpha: .5),
+    ))),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+            backgroundColor: fill, foregroundColor: Colors.white)),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+            foregroundColor: ink,
+            side: BorderSide(color: ink.withValues(alpha: .35)))),
+    textButtonTheme:
+        TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: ink)),
+  );
+}
+
+/// Shared page treatment; transaction values and status colours stay unchanged.
+AppBar featureAppBar(String title, Palette p, Color accent) => AppBar(
+      title: Text(title, style: font(18, color: Colors.white)),
+      foregroundColor: Colors.white,
+      backgroundColor: accent,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      flexibleSpace: DecoratedBox(
+          decoration: BoxDecoration(
+        gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(accent, Colors.black, .16)!,
+              accent,
+              Color.lerp(accent, const Color(0xFF0891B2), .4)!
+            ]),
+      )),
+    );
+
+Widget featureBackground(Palette p, Color accent, Widget child) => DecoratedBox(
+      decoration: BoxDecoration(
+          gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color.alphaBlend(
+              accent.withValues(alpha: p.dark ? .12 : .07), p.ground),
+          p.ground
+        ],
+      )),
+      child: child,
+    );
+
+Widget featureBanner(Palette p, String title, IconData icon, Color accent,
+        {String? subtitle}) =>
+    Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [
+          Color.alphaBlend(
+              accent.withValues(alpha: p.dark ? .2 : .1), p.surface),
+          p.surface,
+        ]),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: accent.withValues(alpha: .2)),
+      ),
+      child: Row(children: [
+        Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+                color: accent.withValues(alpha: .13),
+                borderRadius: BorderRadius.circular(16)),
+            child: Icon(icon,
+                color: p.dark ? Color.lerp(accent, Colors.white, .45) : accent,
+                size: 28)),
+        hgap(14),
+        Expanded(
+            child: stack([
+          text(title, size: 16, color: p.ink, family: 'PlusJakartaSans'),
+          if (subtitle != null) text(subtitle, size: 12, color: p.muted),
+        ], spacing: 5)),
+      ]),
+    );
+
 ThemeData buildTheme(bool dark) {
   final p = Palette(dark);
   return ThemeData(
@@ -281,6 +394,41 @@ ThemeData buildTheme(bool dark) {
       textTheme: TextTheme(
           bodyMedium: font(14, color: p.ink),
           bodySmall: font(12, color: p.muted)),
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.surface,
+        surfaceTintColor: Colors.transparent,
+        foregroundColor: p.ink,
+        elevation: 0,
+      ),
+      cardTheme: CardThemeData(
+        color: p.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: p.border)),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: p.raised.withValues(alpha: .65),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: p.border)),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: p.border)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: p.primary, width: 1.5)),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      )),
       dividerColor: p.border);
 }
 

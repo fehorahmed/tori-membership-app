@@ -113,6 +113,12 @@ class _PaymentSecurityPanelState extends State<PaymentSecurityPanel> {
                                       if (v.length == 4) verify();
                                     },
                                     decoration: const InputDecoration(
+                                        filled: false,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        disabledBorder: InputBorder.none,
+                                        errorBorder: InputBorder.none,
+                                        focusedErrorBorder: InputBorder.none,
                                         border: InputBorder.none))))
                       ])),
                   Center(

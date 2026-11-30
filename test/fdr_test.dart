@@ -121,6 +121,7 @@ void main() {
     await tester.pumpAndSettle();
     for (var i = 0; i < 2; i++) {
       await tester.ensureVisible(find.text('Pay from savings & activate'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Pay from savings & activate'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).last, '123456');

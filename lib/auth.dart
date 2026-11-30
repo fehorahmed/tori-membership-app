@@ -429,6 +429,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             spacing: 1.2),
                         decoration: InputDecoration(
                             isDense: true,
+                            filled: false,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            focusedErrorBorder: InputBorder.none,
                             border: InputBorder.none,
                             hintText: '1XXX XXXXXX',
                             hintStyle:
@@ -533,6 +539,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       style: font(22,
                           color: p.ink, family: 'monospace', spacing: 10),
                       decoration: InputDecoration(
+                          filled: false,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
+                          errorBorder: InputBorder.none,
+                          focusedErrorBorder: InputBorder.none,
                           border: InputBorder.none,
                           hintText: hasPin
                               ? '••••••'
@@ -578,6 +590,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         style: font(22,
                             color: p.ink, family: 'monospace', spacing: 10),
                         decoration: InputDecoration(
+                            filled: false,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            focusedErrorBorder: InputBorder.none,
                             border: InputBorder.none,
                             hintText: hasPin
                                 ? '••••••'
@@ -722,6 +740,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                   if (value.length == 6) verifyOtp();
                                 },
                                 decoration: const InputDecoration(
+                                    filled: false,
+                                    enabledBorder: InputBorder.none,
+                                    focusedBorder: InputBorder.none,
+                                    disabledBorder: InputBorder.none,
+                                    errorBorder: InputBorder.none,
+                                    focusedErrorBorder: InputBorder.none,
                                     border: InputBorder.none))))
                   ])),
             if (error != null) errorText(),
@@ -784,7 +808,18 @@ class AuthBackground extends CustomPainter {
   const AuthBackground(this.dark);
   @override
   void paint(Canvas c, Size s) {
-    c.drawColor(Color(dark ? 0xFF0B0F19 : 0xFFF8FAFC), BlendMode.src);
+    c.drawColor(Color(dark ? 0xFF0B0F19 : 0xFFF9F8FF), BlendMode.src);
+    c.drawCircle(
+        Offset(s.width * .86, s.height * .07),
+        s.width * .58,
+        Paint()
+          ..color = const Color(0xFF8B5CF6).withValues(alpha: dark ? .1 : .09));
+    c.drawCircle(
+        Offset(s.width * .02, s.height * .94),
+        s.width * .65,
+        Paint()
+          ..color =
+              const Color(0xFF14B8A6).withValues(alpha: dark ? .08 : .07));
     final bounds = Offset.zero & s;
     c.drawRect(
         bounds,
@@ -793,8 +828,8 @@ class AuthBackground extends CustomPainter {
               center: const Alignment(0, -.85),
               radius: 1.1,
               colors: [
-                const Color(0xFF0D9488).withValues(alpha: dark ? 0.15 : 0.08),
-                const Color(0xFF0284C7).withValues(alpha: dark ? 0.08 : 0.03),
+                const Color(0xFF0D9488).withValues(alpha: dark ? 0.18 : 0.13),
+                const Color(0xFF0284C7).withValues(alpha: dark ? 0.12 : 0.08),
                 Colors.transparent
               ]).createShader(bounds));
   }

@@ -29,7 +29,8 @@ void main() {
         tester.widgetList<ServiceTile>(find.byType(ServiceTile)).toList();
     expect(tiles.first.enabled, true);
     expect(tiles[1].enabled, true);
-    expect(tiles[1].label, 'Branch Cash-out');
+    expect(tiles[1].label, 'Agent Cash-out');
+    expect(tiles[2].label, 'Branch Cash-out');
     expect(tiles[2].enabled, true);
     expect(tiles.length, 8);
     expect(tiles.every((tile) => tile.enabled), true);

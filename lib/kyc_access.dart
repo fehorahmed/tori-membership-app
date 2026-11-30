@@ -8,7 +8,8 @@ Future<void> openKyc(BuildContext context, ToriState state) => openPage<void>(
     context,
     state,
     state.tr('Submit KYC', 'কেওয়াইসি জমা দিন'),
-    (_) => KycSetupPage(state: state));
+    (_) => KycSetupPage(state: state),
+    accent: const Color(0xFF7C3AED));
 
 class KycAccessNotice extends StatelessWidget {
   final ToriState state;

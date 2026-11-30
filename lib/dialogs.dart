@@ -6,23 +6,21 @@ import 'ui.dart';
 import 'dashboard.dart';
 
 Future<T?> openPage<T>(BuildContext context, ToriState state, String title,
-        Widget Function(BuildContext) content) =>
+        Widget Function(BuildContext) content,
+        {Color accent = const Color(0xFF0F766E)}) =>
     Navigator.of(context).push<T>(MaterialPageRoute(
         fullscreenDialog: true,
         builder: (pageContext) => AnimatedBuilder(
             animation: state,
             builder: (context, _) {
               final p = Palette(state.dark);
-              return Scaffold(
-                  backgroundColor: p.ground,
-                  appBar: AppBar(
-                      backgroundColor: p.surface,
-                      surfaceTintColor: Colors.transparent,
-                      title: text(title, size: 18, color: p.ink),
-                      leading: IconButton(
-                          icon: const Icon(Icons.arrow_back),
-                          onPressed: () => Navigator.pop(pageContext))),
-                  body: SafeArea(top: false, child: content(pageContext)));
+              return Theme(
+                  data: featureTheme(context, accent),
+                  child: Scaffold(
+                      backgroundColor: p.ground,
+                      appBar: featureAppBar(title, p, accent),
+                      body: featureBackground(p, accent,
+                          SafeArea(top: false, child: content(pageContext)))));
             })));
 Widget pageBody(List<Widget> children) => SingleChildScrollView(
     padding: const EdgeInsets.all(20), child: stack(children, spacing: 18));
@@ -308,7 +306,8 @@ Future<void> showStatement(BuildContext context, ToriState s) async =>
         context,
         s,
         s.tr('Account Statement', 'অ্যাকাউন্ট স্টেটমেন্ট'),
-        (ctx) => StatementView(state: s));
+        (ctx) => StatementView(state: s),
+        accent: const Color(0xFF4F46E5));
 
 class StatementView extends StatefulWidget {
   final ToriState state;

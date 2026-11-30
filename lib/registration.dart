@@ -380,9 +380,12 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => Theme(
+      data: featureTheme(context, const Color(0xFF7C3AED)),
+      child: Scaffold(
         backgroundColor: p.ground,
-        appBar: AppBar(title: Text(tr('Create an Account', 'নতুন অ্যাকাউন্ট'))),
+        appBar: featureAppBar(tr('Create an Account', 'নতুন অ্যাকাউন্ট'), p,
+            const Color(0xFF7C3AED)),
         body: SafeArea(
             child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
@@ -394,8 +397,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(tr('Step ${step + 1} of 3', 'ধাপ ${step + 1}/৩'),
-                          style: TextStyle(color: p.muted)),
+                      featureBanner(
+                          p,
+                          tr('Step ${step + 1} of 3', 'ধাপ ${step + 1}/৩'),
+                          Icons.person_add_alt_1_outlined,
+                          const Color(0xFF7C3AED)),
                       const SizedBox(height: 16),
                       if (step == 0) ...[
                         input(
@@ -609,7 +615,8 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                   (step == 0 && branches.isEmpty)
                               ? null
                               : submit,
-                          busy: busy),
+                          busy: busy,
+                          color: const Color(0xFF7C3AED)),
                       const SizedBox(height: 12),
                       TextButton(
                           onPressed:
@@ -619,5 +626,5 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                     ])),
           )),
         )),
-      );
+      ));
 }

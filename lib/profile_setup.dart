@@ -97,15 +97,27 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
     final p = Palette(s.dark);
     if (loading) return const Center(child: CircularProgressIndicator());
     return pageBody([
+      featureBanner(p, s.tr('My Profile', 'আমার প্রোফাইল'),
+          Icons.person_outline, const Color(0xFF2563EB)),
       if (error != null) text(error!, color: p.error),
       if (!loaded) primary(s.tr('Retry', 'আবার চেষ্টা করুন'), load),
       if (loaded) ...[
         infoRow(
             s.tr('Mobile number', 'মোবাইল নম্বর'), s.profile.mobileNumber, p),
-        infoRow(s.tr('Registration branch', 'নিবন্ধনের শাখা'),
-            s.profile.mfiBranch.isEmpty ? s.tr('Not assigned', 'দেওয়া হয়নি') : s.profile.mfiBranch, p),
-        infoRow(s.tr('Your Referral ID', 'আপনার রেফারেল আইডি'), s.profile.mfiId.isEmpty ? s.tr('Not assigned', 'দেওয়া হয়নি') : s.profile.mfiId, p),
-        infoRow(s.tr('Referred by', 'যাঁর রেফারেন্সে নিবন্ধন করেছেন'), s.referrerDescription, p),
+        infoRow(
+            s.tr('Registration branch', 'নিবন্ধনের শাখা'),
+            s.profile.mfiBranch.isEmpty
+                ? s.tr('Not assigned', 'দেওয়া হয়নি')
+                : s.profile.mfiBranch,
+            p),
+        infoRow(
+            s.tr('Your Referral ID', 'আপনার রেফারেল আইডি'),
+            s.profile.mfiId.isEmpty
+                ? s.tr('Not assigned', 'দেওয়া হয়নি')
+                : s.profile.mfiId,
+            p),
+        infoRow(s.tr('Referred by', 'যাঁর রেফারেন্সে নিবন্ধন করেছেন'),
+            s.referrerDescription, p),
         if (['Pending', 'Verified'].contains(s.kyc.status)) ...[
           infoRow(s.tr('Full name', 'পূর্ণ নাম'), name.text, p),
           text(
@@ -129,7 +141,8 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
               context,
               s,
               s.tr('Profile verification', 'প্রোফাইল যাচাই'),
-              (_) => KycSetupPage(state: s));
+              (_) => KycSetupPage(state: s),
+              accent: const Color(0xFF7C3AED));
           if (mounted) load();
         }, p),
       ],
@@ -299,6 +312,8 @@ class _KycSetupPageState extends State<KycSetupPage> {
     final p = Palette(s.dark);
     if (loading) return const Center(child: CircularProgressIndicator());
     return pageBody([
+      featureBanner(p, s.tr('KYC Verification', 'কেওয়াইসি যাচাইকরণ'),
+          Icons.verified_user_outlined, const Color(0xFF7C3AED)),
       if (error != null) text(error!, color: p.error),
       if (!loaded) primary(s.tr('Retry', 'আবার চেষ্টা করুন'), load),
       if (loaded) ...[

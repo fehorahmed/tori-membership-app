@@ -49,146 +49,192 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 10, 16, 140),
                     child: Column(children: [
-                      SizedBox(
-                          height: 56,
-                          child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              alignment: Alignment.centerLeft,
-                              child: Row(children: [
-                                Container(
-                                    width: 54,
-                                    height: 54,
-                                    padding: const EdgeInsets.all(3),
-                                    decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                            color: const Color(0xFFE11D48),
-                                            width: 2)),
-                                    child: CircleAvatar(
-                                        backgroundColor:
-                                            const Color(0xFFE11D48),
-                                        child: text(
-                                            s.profile.fullName.isEmpty
-                                                ? 'T'
-                                                : s.profile.fullName[0],
-                                            size: 20,
-                                            color: Colors.white))),
-                                hgap(12),
-                                Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(children: [
-                                        text(s.profile.fullName,
-                                            size: 16,
-                                            color: p.ink,
-                                            family: 'PlusJakartaSans'),
-                                        hgap(4),
-                                        if (s.profile.isVerified)
-                                          const Icon(Icons.verified,
-                                              size: 16,
-                                              color: Color(0xFF3B82F6))
-                                      ]),
-                                      gap(2),
-                                      InkWell(
-                                          onTap: () {
-                                            timer?.cancel();
-                                            setState(
-                                                () => revealed = !revealed);
-                                            if (revealed)
-                                              timer = Timer(
-                                                  const Duration(
-                                                      milliseconds: 3500), () {
-                                                if (mounted)
-                                                  setState(
-                                                      () => revealed = false);
-                                              });
-                                          },
-                                          child: Container(
-                                              width: 160,
-                                              height: 28,
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 10),
-                                              decoration: BoxDecoration(
-                                                  color: p.surface,
-                                                  border: Border.all(
-                                                      color: p.border),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          100)),
-                                              child: Row(children: [
-                                                CircleAvatar(
-                                                    radius: 9,
-                                                    backgroundColor:
-                                                        const Color(0xFFE11D48),
-                                                    child: text('৳',
-                                                        size: 11,
-                                                        color: Colors.white)),
-                                                hgap(6),
-                                                Expanded(
-                                                  child: AnimatedSwitcher(
-                                                    duration: const Duration(
-                                                        milliseconds: 300),
-                                                    child: SizedBox(
-                                                      key: ValueKey<bool>(
-                                                          revealed),
-                                                      width: double.infinity,
-                                                      child: FittedBox(
-                                                        fit: BoxFit.scaleDown,
-                                                        alignment: Alignment
-                                                            .centerLeft,
-                                                        child: text(
-                                                            revealed
-                                                                ? (s
-                                                                        .dashboardBalanceLoaded
-                                                                    ? s.money(s
-                                                                        .balance)
-                                                                    : s
-                                                                            .dashboardLoading
-                                                                        ? s.tr(
-                                                                            'Loading…',
-                                                                            'লোড হচ্ছে…')
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Color(0xFF0F766E),
+                              Color(0xFF0891B2),
+                              Color(0xFF4F46E5)
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(26),
+                          boxShadow: [
+                            BoxShadow(
+                                color: const Color(0xFF0891B2)
+                                    .withValues(alpha: .22),
+                                blurRadius: 22,
+                                offset: const Offset(0, 9))
+                          ],
+                        ),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              text('TORI MEMBER',
+                                  size: 10,
+                                  color: Colors.white.withValues(alpha: .8),
+                                  spacing: 2),
+                              gap(12),
+                              SizedBox(
+                                  height: 56,
+                                  child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Row(children: [
+                                        Container(
+                                            width: 54,
+                                            height: 54,
+                                            padding: const EdgeInsets.all(3),
+                                            decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                    color:
+                                                        const Color(0xFF0891B2),
+                                                    width: 2)),
+                                            child: CircleAvatar(
+                                                backgroundColor:
+                                                    const Color(0xFF0891B2),
+                                                child: text(
+                                                    s.profile.fullName.isEmpty
+                                                        ? 'T'
+                                                        : s.profile.fullName[0],
+                                                    size: 20,
+                                                    color: Colors.white))),
+                                        hgap(12),
+                                        Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Row(children: [
+                                                text(s.profile.fullName,
+                                                    size: 16,
+                                                    color: Colors.white,
+                                                    family: 'PlusJakartaSans'),
+                                                hgap(4),
+                                                if (s.profile.isVerified)
+                                                  const Icon(Icons.verified,
+                                                      size: 16,
+                                                      color: Color(0xFF3B82F6))
+                                              ]),
+                                              gap(2),
+                                              InkWell(
+                                                  onTap: () {
+                                                    timer?.cancel();
+                                                    setState(() =>
+                                                        revealed = !revealed);
+                                                    if (revealed)
+                                                      timer = Timer(
+                                                          const Duration(
+                                                              milliseconds:
+                                                                  3500), () {
+                                                        if (mounted)
+                                                          setState(() =>
+                                                              revealed = false);
+                                                      });
+                                                  },
+                                                  child: Container(
+                                                      width: 160,
+                                                      height: 28,
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 10),
+                                                      decoration: BoxDecoration(
+                                                          color: p.surface,
+                                                          border: Border.all(
+                                                              color: p.border),
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                                      100)),
+                                                      child: Row(children: [
+                                                        CircleAvatar(
+                                                            radius: 9,
+                                                            backgroundColor:
+                                                                const Color(
+                                                                    0xFF0891B2),
+                                                            child: text('৳',
+                                                                size: 11,
+                                                                color: Colors
+                                                                    .white)),
+                                                        hgap(6),
+                                                        Expanded(
+                                                          child:
+                                                              AnimatedSwitcher(
+                                                            duration:
+                                                                const Duration(
+                                                                    milliseconds:
+                                                                        300),
+                                                            child: SizedBox(
+                                                              key: ValueKey<
+                                                                      bool>(
+                                                                  revealed),
+                                                              width: double
+                                                                  .infinity,
+                                                              child: FittedBox(
+                                                                fit: BoxFit
+                                                                    .scaleDown,
+                                                                alignment: Alignment
+                                                                    .centerLeft,
+                                                                child: text(
+                                                                    revealed
+                                                                        ? (s
+                                                                                .dashboardBalanceLoaded
+                                                                            ? s.money(s
+                                                                                .balance)
+                                                                            : s
+                                                                                    .dashboardLoading
+                                                                                ? s.tr('Loading…',
+                                                                                    'লোড হচ্ছে…')
+                                                                                : s.tr('Unavailable',
+                                                                                    'পাওয়া যায়নি'))
                                                                         : s.tr(
-                                                                            'Unavailable',
-                                                                            'পাওয়া যায়নি'))
-                                                                : s.tr(
-                                                                    'Tap for Balance',
-                                                                    'ব্যালেন্স দেখুন'),
-                                                            size: 12,
-                                                            color: p.ink,
-                                                            weight: FontWeight
-                                                                .w600),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ])))
-                                    ]),
-                                hgap(14),
-                                Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 8),
-                                    decoration: BoxDecoration(
-                                        color: p.surface,
-                                        borderRadius:
-                                            BorderRadius.circular(30)),
-                                    child: Row(children: [
-                                      const Icon(Icons.stars,
-                                          color: Color(0xFFF59E0B), size: 16),
-                                      hgap(4),
-                                      text(
-                                          NumberFormat('#,##0.######')
-                                              .format(s.profile.rewardPoints),
-                                          size: 12,
-                                          color: p.ink)
-                                    ])),
-                                hgap(),
-                                roundIcon(
-                                    s.dark ? Icons.light_mode : Icons.dark_mode,
-                                    p,
-                                    onTap: s.toggleTheme)
-                              ]))),
+                                                                            'Tap for Balance',
+                                                                            'ব্যালেন্স দেখুন'),
+                                                                    size: 12,
+                                                                    color:
+                                                                        p.ink,
+                                                                    weight:
+                                                                        FontWeight
+                                                                            .w600),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ])))
+                                            ]),
+                                        hgap(14),
+                                        Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 8),
+                                            decoration: BoxDecoration(
+                                                color: p.surface,
+                                                borderRadius:
+                                                    BorderRadius.circular(30)),
+                                            child: Row(children: [
+                                              const Icon(Icons.stars,
+                                                  color: Color(0xFFF59E0B),
+                                                  size: 16),
+                                              hgap(4),
+                                              text(
+                                                  NumberFormat('#,##0.######')
+                                                      .format(s.profile
+                                                          .rewardPoints),
+                                                  size: 12,
+                                                  color: p.ink)
+                                            ])),
+                                        hgap(),
+                                        roundIcon(
+                                            s.dark
+                                                ? Icons.light_mode
+                                                : Icons.dark_mode,
+                                            p,
+                                            onTap: s.toggleTheme)
+                                      ])))
+                            ]),
+                      ),
                       gap(20),
                       LayoutBuilder(builder: (context, constraints) {
                         final columns = constraints.maxWidth < 330 ? 2 : 3;
@@ -264,7 +310,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Icons.stars_outlined,
                                 Icons.account_balance_outlined
                               ][i],
-                              color: p.primary,
+                              color: [
+                                const Color(0xFF2563EB),
+                                if (!s.isAgent) const Color(0xFFEA580C),
+                                const Color(0xFF7C3AED),
+                                const Color(0xFF0891B2),
+                                const Color(0xFF0D9488),
+                                const Color(0xFF4F46E5),
+                                const Color(0xFFDB2777),
+                                const Color(0xFF059669),
+                              ][i],
                               p: p,
                               onTap: actions[i]),
                         );
@@ -368,10 +423,11 @@ class ServiceTile extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  p.surface,
-                  Color.alphaBlend(color.withValues(alpha: .045), p.surface)
+                  Color.alphaBlend(color.withValues(alpha: .035), p.surface),
+                  Color.alphaBlend(
+                      color.withValues(alpha: p.dark ? .18 : .12), p.surface)
                 ]),
-            border: Border.all(color: color.withValues(alpha: .12)),
+            border: Border.all(color: color.withValues(alpha: .18)),
             boxShadow: [
               BoxShadow(
                   color: Colors.black.withValues(
@@ -397,7 +453,8 @@ class ServiceTile extends StatelessWidget {
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                                color: color.withValues(alpha: .09),
+                                color:
+                                    color.withValues(alpha: p.dark ? .22 : .13),
                                 borderRadius: BorderRadius.circular(13)),
                             child: Icon(icon, color: color, size: 25)),
                         const SizedBox(height: 10),
@@ -756,28 +813,9 @@ class HomeWash extends CustomPainter {
   HomeWash(this.dark);
   @override
   void paint(Canvas c, Size s) {
-    final h = DateTime.now().hour;
     final colors = dark
-        ? const [Color(0xFF0C1E3A), Color(0xFF071224), Color(0x0005070D)]
-        : h >= 4 && h <= 6
-            ? const [Color(0xFFFFEDD5), Color(0xFFFEF3C7), Color(0x00F5F7FB)]
-            : h >= 7 && h <= 15
-                ? const [
-                    Color(0xFFE0F2FE),
-                    Color(0xFFBAE6FD),
-                    Color(0x00F5F7FB)
-                  ]
-                : h >= 16 && h <= 18
-                    ? const [
-                        Color(0xFFFEF3C7),
-                        Color(0xFFFDE68A),
-                        Color(0x00F5F7FB)
-                      ]
-                    : const [
-                        Color(0xFFDBEAFE),
-                        Color(0xFFBFDBFE),
-                        Color(0x00F5F7FB)
-                      ];
+        ? const [Color(0xFF172554), Color(0xFF0F172A), Color(0x0005070D)]
+        : const [Color(0xFFEDE9FE), Color(0xFFE0F2FE), Color(0x00F5F7FB)];
     c.drawRect(
         Offset.zero & s,
         Paint()

@@ -26,10 +26,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 filter == NotificationCategory.ALL || n.category == filter)
             .toList();
         return Scaffold(
-            backgroundColor: p.ground,
+            backgroundColor: Color.alphaBlend(
+                const Color(0xFFEA580C).withValues(alpha: .04), p.ground),
             appBar: AppBar(
+                foregroundColor: Colors.white,
+                backgroundColor: const Color(0xFFEA580C),
+                flexibleSpace: const DecoratedBox(
+                    decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                            colors: [Color(0xFFEA580C), Color(0xFFDB2777)]))),
                 title: text(s.tr('Notifications', 'নোটিফিকেশন'),
-                    size: 20, color: p.ink),
+                    size: 20, color: Colors.white),
                 actions: [
                   IconButton(
                       tooltip: 'Mark all read',
@@ -188,6 +195,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     content: Text(s.bengali ? n.bodyBn : n.bodyEn),
                     actions: [
                       TextButton(
+                          style: TextButton.styleFrom(
+                              foregroundColor: const Color(0xFFEA580C)),
                           onPressed: () => Navigator.pop(ctx),
                           child: Text(s.tr('Close', 'বন্ধ করুন')))
                     ]));

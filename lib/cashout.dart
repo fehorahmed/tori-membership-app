@@ -13,7 +13,8 @@ Future<void> showCashout(BuildContext context, ToriState state) async {
       context,
       state,
       state.tr('Branch Cash Out', 'শাখা থেকে ক্যাশ আউট'),
-      (_) => CashoutPage(state: state));
+      (_) => CashoutPage(state: state),
+      accent: const Color(0xFF7C3AED));
   await state.loadDashboardData();
 }
 
@@ -262,6 +263,8 @@ class _CashoutPageState extends State<CashoutPage> {
     }
     final reviewData = uncertain?['quote_data'] ?? quote;
     return pageBody([
+      featureBanner(p, s.tr('Branch Cash-out', 'ব্রাঞ্চ ক্যাশ আউট'),
+          Icons.account_balance_outlined, const Color(0xFF7C3AED)),
       if (error != null) text(error!, color: p.error),
       if (data == null)
         primary(s.tr('Retry', 'আবার চেষ্টা করুন'), () => load()),

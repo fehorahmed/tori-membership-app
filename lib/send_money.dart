@@ -24,7 +24,8 @@ Future<void> showSendMoney(BuildContext context, ToriState state,
       (_) => SendMoneyPage(
           state: state,
           initialRecipient: initialRecipient,
-          recipientId: recipientId));
+          recipientId: recipientId),
+      accent: const Color(0xFF2563EB));
   await state.loadDashboardData();
 }
 
@@ -40,7 +41,10 @@ Future<void> showAgentMoney(BuildContext context, ToriState state, String kind,
           state: state,
           kind: kind,
           initialRecipient: initialRecipient,
-          recipientId: recipientId));
+          recipientId: recipientId),
+      accent: kind == 'agent_cashin'
+          ? const Color(0xFF0D9488)
+          : const Color(0xFFEA580C));
   await state.loadDashboardData();
 }
 
@@ -253,6 +257,21 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
           state: s, status: data!['kyc_status'] ?? 'Not submitted');
     }
     return pageBody([
+      featureBanner(
+          p,
+          widget.kind == null
+              ? s.tr('Send Money', 'টাকা পাঠান')
+              : widget.kind == 'agent_cashin'
+                  ? s.tr('Member Cash-in', 'মেম্বার ক্যাশ ইন')
+                  : s.tr('Agent Cash-out', 'এজেন্ট ক্যাশ আউট'),
+          widget.kind == null
+              ? Icons.send_outlined
+              : Icons.point_of_sale_outlined,
+          widget.kind == null
+              ? const Color(0xFF2563EB)
+              : widget.kind == 'agent_cashin'
+                  ? const Color(0xFF0D9488)
+                  : const Color(0xFFEA580C)),
       if (error != null) text(error!, color: p.error),
       if (receipt != null)
         panel(
@@ -310,7 +329,9 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
           if (widget.kind == 'agent_cashout' || widget.kind == 'agent_cashin')
             TextButton.icon(
                 icon: const Icon(Icons.qr_code_scanner),
-                label: Text(widget.kind == 'agent_cashin' ? s.tr('Scan Member QR', 'মেম্বার QR স্ক্যান করুন') : s.tr('Scan Agent QR', 'এজেন্ট QR স্ক্যান করুন')),
+                label: Text(widget.kind == 'agent_cashin'
+                    ? s.tr('Scan Member QR', 'মেম্বার QR স্ক্যান করুন')
+                    : s.tr('Scan Agent QR', 'এজেন্ট QR স্ক্যান করুন')),
                 onPressed: busy
                     ? null
                     : () async {
@@ -319,7 +340,11 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                             MaterialPageRoute(
                                 builder: (_) => CashoutScanner(
                                     bengali: s.bengali,
-                                    title: widget.kind == 'agent_cashin' ? s.tr('Scan Member QR', 'মেম্বার QR স্ক্যান করুন') : s.tr('Scan Agent QR', 'এজেন্ট QR স্ক্যান করুন'))));
+                                    title: widget.kind == 'agent_cashin'
+                                        ? s.tr('Scan Member QR',
+                                            'মেম্বার QR স্ক্যান করুন')
+                                        : s.tr('Scan Agent QR',
+                                            'এজেন্ট QR স্ক্যান করুন'))));
                         if (!mounted || code == null) return;
                         try {
                           final memberNo = MemberQr.decode(code);
@@ -329,7 +354,8 @@ class _SendMoneyPageState extends State<SendMoneyPage> {
                             error = null;
                           });
                         } on FormatException {
-                          setState(() => error = s.tr('Invalid Tori Member QR. Scan the QR shown in My QR.',
+                          setState(() => error = s.tr(
+                              'Invalid Tori Member QR. Scan the QR shown in My QR.',
                               'সঠিক Tori Member QR নয়। My QR-এর কোড স্ক্যান করুন।'));
                         }
                       }),
