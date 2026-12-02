@@ -52,6 +52,8 @@ class ToriState extends ChangeNotifier {
   double amount = 15000;
   int timeframe = 2;
   Map<String, dynamic> cashFlows = {};
+  List<Map<String, dynamic>> appBanners = [];
+  List<Map<String, dynamic>> appProducts = [];
   String securityPin = '982341';
   SharedPreferences? _prefs;
   bool get dark => theme == AppThemeMode.DARK;
@@ -127,6 +129,8 @@ class ToriState extends ChangeNotifier {
     dashboardBalanceLoaded = false;
     agent = null;
     cashFlows = {};
+    appBanners = [];
+    appProducts = [];
     profile = profile.copyWith(rewardPoints: 0);
     referredBy = null;
     _memberEpoch++;
@@ -152,6 +156,8 @@ class ToriState extends ChangeNotifier {
     dashboardBalanceLoaded = false;
     agent = null;
     cashFlows = {};
+    appBanners = [];
+    appProducts = [];
     referredBy = null;
     _memberEpoch++;
     memberProfileLoaded = false;
@@ -246,6 +252,14 @@ class ToriState extends ChangeNotifier {
       cashFlows = data['cash_flow'] is Map
           ? Map<String, dynamic>.from(data['cash_flow'])
           : {};
+      appBanners = (data['app_banners'] as List? ?? [])
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList();
+      appProducts = (data['app_products'] as List? ?? [])
+          .whereType<Map>()
+          .map((row) => Map<String, dynamic>.from(row))
+          .toList();
       transactions = (data['recent_transactions'] as List? ?? [])
           .map(
               (row) => TransactionItem.fromJson(Map<String, dynamic>.from(row)))

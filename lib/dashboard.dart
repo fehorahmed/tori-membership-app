@@ -7,6 +7,8 @@ import 'fdr.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'services/auth_service.dart';
 import 'models.dart';
 import 'state.dart';
 import 'ui.dart';
@@ -22,11 +24,16 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool revealed = false;
   Timer? timer;
+  Timer? bannerTimer;
+  final PageController bannerController = PageController();
+  int bannerIndex = 0;
   ToriState get s => widget.state;
   Palette get p => Palette(s.dark);
   @override
   void dispose() {
     timer?.cancel();
+    bannerTimer?.cancel();
+    bannerController.dispose();
     super.dispose();
   }
 
@@ -250,7 +257,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           s.tr('Passbook', 'পাসবুক'),
                           s.tr('Statement', 'স্টেটমেন্ট'),
                           s.tr('Referral Points', 'রেফারেল পয়েন্ট'),
-                          s.tr('FDR', 'এফডিআর'),
+                          s.tr('Investment', 'বিনিয়োগ'),
                         ];
                         final actions = <VoidCallback>[
                           () => s.isAgent
@@ -326,9 +333,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       }),
                       gap(20),
                       if (!s.isAgent) QuickSendPanel(state: s),
-                      CashFlowCard(
-                          state: s,
-                          onSeeAll: () => s.navigate(AppNavTab.PAYMENTS)),
+                      if (s.appBanners.isNotEmpty) ...[
+                        gap(16),
+                        _appBannerCarousel(),
+                      ],
+                      if (s.appProducts.isNotEmpty) ...[
+                        gap(18),
+                        _appProductCarousel(),
+                      ],
                       gap(14),
                       Row(children: [
                         for (final label in [
@@ -349,38 +361,143 @@ class _HomeScreenState extends State<HomeScreen> {
                                       child: text(label,
                                           size: 10, color: p.muted))))
                       ]),
-                      gap(14),
-                      sectionTitle(
-                          s.tr('Recent Transactions', 'সাম্প্রতিক লেনদেন'), p,
-                          action: s.tr('View All', 'সব দেখুন'),
-                          onAction: () => showStatement(context, s)),
-                      gap(10),
-                      Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton.icon(
-                            onPressed:
-                                s.dashboardLoading ? null : s.loadDashboardData,
-                            icon: const Icon(Icons.refresh, size: 18),
-                            label: Text(s.tr('Refresh', 'রিফ্রেশ')),
-                          )),
-                      if (s.dashboardLoading) const LinearProgressIndicator(),
-                      if (s.dashboardError != null)
-                        text(s.dashboardError!, color: p.error),
-                      if (s.transactions.isEmpty &&
-                          !s.dashboardLoading &&
-                          s.dashboardError == null)
-                        text(
-                            s.tr('No transactions yet.',
-                                'এখনও কোনো লেনদেন নেই।'),
-                            color: p.muted),
-                      for (final t in s.transactions.take(3))
-                        TransactionRow(
-                            transaction: t,
-                            state: s,
-                            onTap: () => showReceipt(context, s, t)),
                       gap(20)
                     ]))))
       ]);
+
+  Widget _appBannerCarousel() {
+    final banners = s.appBanners;
+    if (banners.length > 1 && bannerTimer == null) {
+      bannerTimer = Timer.periodic(const Duration(seconds: 4), (_) {
+        if (!mounted || !bannerController.hasClients || s.appBanners.length < 2) return;
+        final next = (bannerIndex + 1) % s.appBanners.length;
+        bannerController.animateToPage(next,
+            duration: const Duration(milliseconds: 450), curve: Curves.easeInOut);
+      });
+    }
+    return Column(children: [
+      SizedBox(
+        height: 142,
+        child: PageView.builder(
+          controller: bannerController,
+          itemCount: banners.length,
+          onPageChanged: (index) => setState(() => bannerIndex = index),
+          itemBuilder: (context, index) {
+            final banner = banners[index];
+            final imagePath = (banner['image_path'] ?? '').toString();
+            final image = imagePath.isEmpty ? '' : '${ApiConfig.membershipUrl}/$imagePath';
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 1),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: Material(
+                  color: p.raised,
+                  child: InkWell(
+                    onTap: () async {
+                      final rawUrl = (banner['url'] ?? '').toString().trim();
+                      final uri = Uri.tryParse(rawUrl);
+                      if (uri != null && (uri.scheme == 'http' || uri.scheme == 'https')) {
+                        await launchUrl(uri, mode: LaunchMode.externalApplication);
+                      }
+                    },
+                    child: image.isEmpty
+                        ? _imagePlaceholder(Icons.campaign_outlined)
+                        : Image.network(image, fit: BoxFit.cover, width: double.infinity,
+                            errorBuilder: (_, __, ___) => _imagePlaceholder(Icons.campaign_outlined)),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+      if (banners.length > 1) ...[
+        gap(8),
+        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+          for (var i = 0; i < banners.length; i++)
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: i == bannerIndex ? 18 : 6,
+              height: 6,
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              decoration: BoxDecoration(
+                color: i == bannerIndex ? const Color(0xFF0D9488) : p.border,
+                borderRadius: BorderRadius.circular(6),
+              ),
+            ),
+        ]),
+      ],
+    ]);
+  }
+
+  Widget _appProductCarousel() => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          sectionTitle(s.tr('Offers for You', 'আপনার জন্য অফার'), p),
+          gap(10),
+          SizedBox(
+            height: 202,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: s.appProducts.length,
+              separatorBuilder: (_, __) => hgap(10),
+              itemBuilder: (context, index) {
+                final product = s.appProducts[index];
+                final imagePath = (product['image_path'] ?? '').toString();
+                final image = imagePath.isEmpty ? '' : '${ApiConfig.membershipUrl}/$imagePath';
+                final slug = (product['slug'] ?? '').toString();
+                final price = (product['price'] as num?)?.toDouble() ?? 0;
+                final oldPrice = (product['old_price'] as num?)?.toDouble() ?? 0;
+                return InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: slug.isEmpty ? null : () async {
+                    final uri = Uri.parse('${ApiConfig.storefrontUrl}/product/details/${Uri.encodeComponent(slug)}');
+                    await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  },
+                  child: Container(
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: p.raised,
+                      border: Border.all(color: p.border),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .04), blurRadius: 8, offset: const Offset(0, 3))],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(
+                      height: 112,
+                      width: double.infinity,
+                      child: image.isEmpty ? _imagePlaceholder(Icons.shopping_bag_outlined) :
+                          Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _imagePlaceholder(Icons.shopping_bag_outlined)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text((product['name'] ?? '').toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+                            style: font(11, color: p.ink, weight: FontWeight.w600)),
+                        gap(4),
+                        Row(children: [
+                          Expanded(child: Text(s.money(price, decimals: false), maxLines: 1, overflow: TextOverflow.ellipsis,
+                              style: font(11, color: const Color(0xFF0D9488), weight: FontWeight.w700))),
+                          if (oldPrice > price) Text(s.money(oldPrice, decimals: false), maxLines: 1,
+                              style: font(9, color: p.muted).copyWith(decoration: TextDecoration.lineThrough)),
+                        ]),
+                      ]),
+                    ),
+                    ]),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      );
+
+  Widget _imagePlaceholder(IconData icon) => Container(
+        color: p.border.withValues(alpha: .35),
+        alignment: Alignment.center,
+        child: Icon(icon, color: p.muted, size: 30),
+      );
   Widget story(String tag, String title, String subtitle, String cta,
           Color color, VoidCallback onTap) =>
       Container(

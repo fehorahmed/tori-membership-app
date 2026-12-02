@@ -53,7 +53,7 @@ class _FdrPageState extends State<FdrPage> {
         data: featureTheme(context, const Color(0xFF059669)),
         child: Scaffold(
             appBar: featureAppBar(
-                s.tr('Fixed Deposit (FDR)', 'স্থায়ী আমানত (FDR)'),
+                s.tr('Investment', 'বিনিয়োগ'),
                 Palette(s.dark),
                 const Color(0xFF059669)),
             body: loading
@@ -76,23 +76,23 @@ class _FdrPageState extends State<FdrPage> {
                           const Padding(
                               padding: EdgeInsets.symmetric(vertical: 12),
                               child: Text(
-                                  'Approved KYC is required to open or request encashment of an FDR.',
+                                  'Approved KYC is required to open or request withdrawal from an investment.',
                                   style: TextStyle(color: Colors.red))),
                         const SizedBox(height: 16),
-                        const Text('My FDR accounts',
+                        const Text('My Investments',
                             style: TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold)),
                         if ((data!['accounts'] as List).isEmpty)
                           const Padding(
                               padding: EdgeInsets.all(16),
-                              child: Text('No FDR account yet.')),
+                              child: Text('No investment yet.')),
                         for (final a in data!['accounts'])
                           Card(
                               child: ListTile(
                                   title:
                                       Text('${a['fdr_no']} · ${a['status']}'),
                                   subtitle: Text(
-                                      '${a['scheme']?['name'] ?? 'FDR'}\nPrincipal: ৳ ${a['principal_amount']}\nMaturity: ${a['maturity_date']}'),
+                                      '${a['scheme']?['name'] ?? 'Investment'}\nInvested amount: ৳ ${a['principal_amount']}\nMaturity: ${a['maturity_date']}'),
                                   isThreeLine: true,
                                   trailing: const Icon(Icons.chevron_right),
                                   onTap: () async {
@@ -107,7 +107,7 @@ class _FdrPageState extends State<FdrPage> {
                                     load();
                                   })),
                         const SizedBox(height: 20),
-                        const Text('Available schemes',
+                        const Text('Available investment plans',
                             style: TextStyle(
                                 fontSize: 20, fontWeight: FontWeight.bold)),
                         if ((data!['schemes'] as List).isEmpty)
@@ -150,7 +150,7 @@ class _FdrPageState extends State<FdrPage> {
                                                         load();
                                                       },
                                             child: const Text(
-                                                'Open using savings')),
+                                                'Invest from savings')),
                                       ]))),
                       ] else
                         TextButton(onPressed: load, child: const Text('Retry')),
@@ -264,7 +264,7 @@ class _FdrOpenPageState extends State<FdrOpenPage> {
     setState(() => busy = false);
     if (r['success'] == true) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('FDR is active. Payment deducted from savings.')));
+          content: Text('Investment is active. Amount deducted from savings.')));
       Navigator.pop(context);
     } else {
       setState(() => error = r['message']);
@@ -294,7 +294,7 @@ class _FdrOpenPageState extends State<FdrOpenPage> {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
-                    labelText: 'Principal amount (Tk)',
+                    labelText: 'Investment amount (Tk)',
                     floatingLabelBehavior: FloatingLabelBehavior.always,
                     hintText: 'Enter amount'),
                 onChanged: (_) => changed()),
@@ -339,11 +339,11 @@ class _FdrOpenPageState extends State<FdrOpenPage> {
                       Text(error!, style: const TextStyle(color: Colors.red))),
             FilledButton(
                 onPressed: busy ? null : preview,
-                child: Text(busy ? 'Please wait…' : 'Review FDR')),
+                child: Text(busy ? 'Please wait…' : 'Review investment')),
             if (quote != null) ...[
               const Divider(),
               Text(
-                  'Savings deduction: ৳ ${quote!['principal']}\nTerm interest: ৳ ${quote!['term_interest']}\nTotal across the term: ৳ ${quote!['total_term_value']}\nOpening: ${quote!['opening_date']}\nMaturity: ${quote!['maturity_date']}'),
+                  'Savings deduction: ৳ ${quote!['principal']}\nTerm interest: ৳ ${quote!['term_interest']}\nTotal across the term: ৳ ${quote!['total_term_value']}\nInvestment date: ${quote!['opening_date']}\nMaturity: ${quote!['maturity_date']}'),
               const Text(
                   'Interest is payable at maturity. Auto-renewal is off.'),
               const SizedBox(height: 12),
@@ -416,7 +416,7 @@ class _FdrDetailsState extends State<FdrDetails> {
         data: featureTheme(context, const Color(0xFF059669)),
         child: Scaffold(
             appBar: featureAppBar(
-                'FDR details',
+                'Investment details',
                 Palette(Theme.of(context).brightness == Brightness.dark),
                 const Color(0xFF059669)),
             body: ListView(padding: const EdgeInsets.all(20), children: [
@@ -425,28 +425,28 @@ class _FdrDetailsState extends State<FdrDetails> {
               if (a == null)
                 TextButton(onPressed: load, child: const Text('Load details'))
               else ...[
-                Text('${a['fdr_no']} · ${a['status']}',
+                Text('Investment ${a['fdr_no']} · ${a['status']}',
                     style: const TextStyle(
                         fontSize: 20, fontWeight: FontWeight.bold)),
                 Text(
-                    'Principal: ৳ ${a['principal_amount']}\nAnnual rate: ${a['interest_rate']}%\nMaturity: ${a['maturity_date']}\nPayout: ${a['interest_payout_frequency']}\nRenewals: ${a['renewal_count']}'),
+                    'Invested amount: ৳ ${a['principal_amount']}\nAnnual return: ${a['interest_rate']}%\nMaturity: ${a['maturity_date']}\nPayout: ${a['interest_payout_frequency']}\nRenewals: ${a['renewal_count']}'),
                 if (q != null) ...[
                   const Divider(),
-                  const Text('Encashment preview',
+                  const Text('Withdrawal preview',
                       style: TextStyle(fontWeight: FontWeight.bold)),
                   Text(
-                      'As of business date: ${q['date']}\nEarned interest: ৳ ${q['earned_interest']}\nAlready paid: ৳ ${q['paid_interest']}\nPenalty: ৳ ${q['penalty_amount']}\nReturn to savings: ৳ ${q['net_payable']}'),
+                      'As of business date: ${q['date']}\nEarned return: ৳ ${q['earned_interest']}\nAlready paid: ৳ ${q['paid_interest']}\nPenalty: ৳ ${q['penalty_amount']}\nReturn to savings: ৳ ${q['net_payable']}'),
                   const Text(
                       'Funds return only after admin approval. Final settlement is recalculated on approval.'),
                   if (pending)
-                    const Text('Encashment: Pending admin approval',
+                    const Text('Withdrawal: Pending admin approval',
                         style: TextStyle(color: Colors.orange))
                   else
                     FilledButton(
                         onPressed: busy || !widget.kyc ? null : encash,
                         child: Text(busy
                             ? 'Please wait…'
-                            : 'Request encashment to savings')),
+                            : 'Request withdrawal to savings')),
                 ],
                 const SizedBox(height: 20),
                 const Text('Request history',

@@ -21,6 +21,7 @@ class ApiConfig {
 
   static String get membershipAuthUrl => '$baseUrl/membership/v1/auth';
   static String get membershipUrl => '$baseUrl/membership/v1';
+  static String get storefrontUrl => baseUrl.replaceFirst(RegExp(r'/api/?$'), '');
 
   static const String tokenKey = 'customer_auth_token';
   static const String profileKey = 'customer_cached_profile';
