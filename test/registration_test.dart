@@ -154,6 +154,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Employee').last);
     await tester.pumpAndSettle();
+    expect(find.text('Employee Username / Code (Optional)'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('registration-referral-type')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Agent').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Agent Code / Member No (Optional)'), findsOneWidget);
     await enter('registration-referral', '10100001');
     await enter('registration-password', 'website-pass-42');
     await enter('registration-password-confirmation', 'website-pass-42');
@@ -172,7 +178,7 @@ void main() {
     expect(initiated['union_id'], 4);
     expect(initiated['village_id'], 5);
     expect(initiated['address'], 'House 10, Road 2');
-    expect(initiated['referral_type'], 'agent');
+    expect(initiated['referral_type'], 'membership_agent');
     expect(initiated['referral_code'], '10100001');
     expect(initiated.containsKey('pin'), false);
     expect(state.loggedIn, false);

@@ -491,6 +491,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                                   value: 'member',
                                   child: Text(tr('Member', 'মেম্বার'))),
                               DropdownMenuItem(
+                                  value: 'membership_agent',
+                                  child: Text(tr('Agent', 'এজেন্ট'))),
+                              DropdownMenuItem(
                                   value: 'agent',
                                   child: Text(tr('Employee', 'কর্মচারী'))),
                             ],
@@ -510,8 +513,11 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                             referralType == 'member'
                                 ? tr('Member Code (Optional)',
                                     'মেম্বার কোড (ঐচ্ছিক)')
-                                : tr('Employee Username / Code (Optional)',
-                                    'কর্মচারীর ইউজারনেম / কোড (ঐচ্ছিক)'),
+                                : referralType == 'membership_agent'
+                                    ? tr('Agent Code / Member No (Optional)',
+                                        'এজেন্ট কোড / মেম্বার নম্বর (ঐচ্ছিক)')
+                                    : tr('Employee Username / Code (Optional)',
+                                        'কর্মচারীর ইউজারনেম / কোড (ঐচ্ছিক)'),
                             referral),
                         input(
                             'registration-password',
