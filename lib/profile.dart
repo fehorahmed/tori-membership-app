@@ -19,6 +19,7 @@ class ProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = state, p = Palette(s.dark);
+    final link = ReferralShareService.link(s.shareReferral);
     return SafeArea(
         bottom: false,
         child: Column(children: [
@@ -62,12 +63,10 @@ class ProfileScreen extends StatelessWidget {
                                   'রেফারেল লিংক শেয়ার করুন'),
                               Icons.share_outlined,
                               p,
-                              s.profile.mfiId.trim().isEmpty
+                              link == null
                                   ? null
                                   : () async {
                                       try {
-                                        final link = ReferralShareService.link(
-                                            s.profile.mfiId);
                                         final shared =
                                             await ReferralShareService.share(
                                                 '${s.tr('Join Tori Member using my referral link:', 'আমার রেফারেল লিংক দিয়ে Tori Member-এ নিবন্ধন করুন:')}\n$link');
@@ -91,14 +90,12 @@ class ProfileScreen extends StatelessWidget {
                           s.tr('Copy Referral Link', 'রেফারেল লিংক কপি করুন'),
                           Icons.link,
                           p,
-                          s.profile.mfiId.trim().isEmpty
+                          link == null
                               ? null
                               : () async {
                                   try {
                                     await Clipboard.setData(ClipboardData(
-                                        text: ReferralShareService.link(
-                                                s.profile.mfiId)
-                                            .toString()));
+                                        text: link.toString()));
                                     if (context.mounted)
                                       toast(
                                           context,
@@ -111,7 +108,7 @@ class ProfileScreen extends StatelessWidget {
                                           s.tr('Unable to copy referral link.',
                                               'রেফারেল লিংক কপি করা যায়নি।'));
                                   }
-                                })
+                                }, subtitle: link?.toString())
                     ]),
                     group(s.tr('MY CARD', 'ডিজিটাল কার্ড'), p, [
                       profileRow(s.tr('My Card', 'আমার ডিজিটাল কার্ড'),

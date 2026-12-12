@@ -118,6 +118,7 @@ class ToriState extends ChangeNotifier {
   int _memberEpoch = 0;
   int get memberEpoch => _memberEpoch;
   Map<String, dynamic>? agent;
+  Map<String, dynamic>? shareReferral;
   bool get isAgent => agent != null;
   bool memberProfileLoaded = false;
   bool kycReminderShown = false;
@@ -128,6 +129,7 @@ class ToriState extends ChangeNotifier {
     accounts = [];
     dashboardBalanceLoaded = false;
     agent = null;
+    shareReferral = null;
     cashFlows = {};
     appBanners = [];
     appProducts = [];
@@ -155,6 +157,7 @@ class ToriState extends ChangeNotifier {
     accounts = [];
     dashboardBalanceLoaded = false;
     agent = null;
+    shareReferral = null;
     cashFlows = {};
     appBanners = [];
     appProducts = [];
@@ -244,6 +247,9 @@ class ToriState extends ChangeNotifier {
     dashboardLoading = false;
     if (res['success'] == true && res['data'] != null) {
       final data = res['data'];
+      shareReferral = data['share_referral'] is Map
+          ? Map<String, dynamic>.from(data['share_referral'])
+          : null;
       agent = data['agent'] is Map
           ? Map<String, dynamic>.from(data['agent'])
           : null;

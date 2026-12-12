@@ -4,13 +4,15 @@ import 'auth_service.dart';
 class ReferralShareService {
   static const _channel = MethodChannel('com.tori.membership/share');
 
-  static Uri link(String memberNo) {
-    final code = memberNo.trim();
-    if (code.isEmpty) throw StateError('Referral ID is not assigned');
+  static Uri? link(Map<String, dynamic>? referral) {
+    final type = referral?['type'];
+    final code = referral?['ref'];
+    if ((type != 'member' && type != 'membership_agent') ||
+        code is! String || code.trim().isEmpty) return null;
     final base = Uri.parse(ApiConfig.baseUrl);
     return base.replace(path: '/register', queryParameters: {
-      'type': 'member',
-      'ref': code,
+      'type': type,
+      'ref': code.trim(),
     }, fragment: '');
   }
 
