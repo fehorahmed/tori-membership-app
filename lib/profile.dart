@@ -9,6 +9,7 @@ import 'dialogs.dart';
 import 'legal_copy.dart';
 import 'member_card.dart';
 import 'profile_setup.dart';
+import 'purchase_referral_bonus.dart';
 import 'referrals.dart';
 import 'services/biometric_service.dart';
 import 'services/referral_share_service.dart';
@@ -57,6 +58,12 @@ class ProfileScreen extends StatelessWidget {
                     group(s.tr('REFERRALS', 'রেফারেল'), p, [
                       profileRow(s.tr('Referral Points', 'রেফারেল পয়েন্ট'),
                           Icons.redeem, p, () => showReferrals(context, s)),
+                      profileRow(
+                          s.tr('Purchase Referral Bonus',
+                              'কেনাকাটার রেফারেল বোনাস'),
+                          Icons.receipt_long_outlined,
+                          p,
+                          () => showPurchaseReferralBonus(context, s)),
                       Builder(
                           builder: (shareContext) => profileRow(
                               s.tr('Share Referral Link',
