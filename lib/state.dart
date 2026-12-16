@@ -114,12 +114,14 @@ class ToriState extends ChangeNotifier {
   }
 
   bool dashboardLoading = false;
+  bool _dashboardRoleLoaded = false;
   String? dashboardError;
   int _memberEpoch = 0;
   int get memberEpoch => _memberEpoch;
   Map<String, dynamic>? agent;
   Map<String, dynamic>? shareReferral;
   bool get isAgent => agent != null;
+  bool? get sessionIsAgent => loggedIn && _dashboardRoleLoaded ? isAgent : null;
   bool memberProfileLoaded = false;
   bool kycReminderShown = false;
 
@@ -128,6 +130,7 @@ class ToriState extends ChangeNotifier {
     balance = 0;
     accounts = [];
     dashboardBalanceLoaded = false;
+    _dashboardRoleLoaded = false;
     agent = null;
     shareReferral = null;
     cashFlows = {};
@@ -156,6 +159,7 @@ class ToriState extends ChangeNotifier {
     balance = 0;
     accounts = [];
     dashboardBalanceLoaded = false;
+    _dashboardRoleLoaded = false;
     agent = null;
     shareReferral = null;
     cashFlows = {};
@@ -253,6 +257,7 @@ class ToriState extends ChangeNotifier {
       agent = data['agent'] is Map
           ? Map<String, dynamic>.from(data['agent'])
           : null;
+      _dashboardRoleLoaded = true;
       final cust = data['customer'];
       final summary = data['summary'];
       cashFlows = data['cash_flow'] is Map

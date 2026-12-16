@@ -13,7 +13,7 @@ Future<T?> openPage<T>(BuildContext context, ToriState state, String title,
         builder: (pageContext) => AnimatedBuilder(
             animation: state,
             builder: (context, _) {
-              final p = Palette(state.dark);
+              final p = Palette.forSession(state);
               return Theme(
                   data: featureTheme(context, accent),
                   child: Scaffold(

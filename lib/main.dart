@@ -33,8 +33,8 @@ class ToriBankApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
           debugShowCheckedModeBanner: false,
           title: 'Tori Member',
-          theme: buildTheme(false),
-          darkTheme: buildTheme(true),
+          theme: buildTheme(false, isAgent: state.sessionIsAgent),
+          darkTheme: buildTheme(true, isAgent: state.sessionIsAgent),
           themeMode: state.dark ? ThemeMode.dark : ThemeMode.light,
           builder: (context, child) => Stack(children: [
                 child!,

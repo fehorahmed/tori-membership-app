@@ -20,7 +20,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) => AnimatedBuilder(
       animation: s,
       builder: (context, _) {
-        final p = Palette(s.dark);
+        final p = Palette.forSession(s);
         final filtered = s.notifications
             .where((n) =>
                 filter == NotificationCategory.ALL || n.category == filter)

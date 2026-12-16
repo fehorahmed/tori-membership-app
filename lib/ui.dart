@@ -3,8 +3,16 @@ import 'state.dart';
 
 class Palette {
   final bool dark;
-  const Palette(this.dark);
-  Color get ground => Color(dark ? 0xFF020617 : 0xFFF6F7FC);
+  final bool? isAgent;
+  const Palette(this.dark, {this.isAgent});
+  Palette.forSession(ToriState state)
+      : this(state.dark, isAgent: state.sessionIsAgent);
+
+  Color get ground => switch (isAgent) {
+        true => Color(dark ? 0xFF190F16 : 0xFFFFF3F3),
+        false => Color(dark ? 0xFF0C1C16 : 0xFFEFFAF2),
+        null => Color(dark ? 0xFF020617 : 0xFFF6F7FC),
+      };
   Color get surface => Color(dark ? 0xFF0F172A : 0xFFFFFFFF);
   Color get raised => Color(dark ? 0xFF1E293B : 0xFFF1F5F9);
   Color get ink => Color(dark ? 0xFFF8FAFC : 0xFF0F172A);
@@ -15,9 +23,13 @@ class Palette {
   LinearGradient get background => LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: dark
-          ? const [Color(0xFF040812), Color(0xFF081430), Color(0xFF081C28)]
-          : const [Color(0xFFF5F3FF), Color(0xFFF8FAFF), Color(0xFFEFFBF8)]);
+      colors: switch (isAgent) {
+        true => [Color(dark ? 0xFF2A141C : 0xFFFFE8E8), ground],
+        false => [Color(dark ? 0xFF10291E : 0xFFDCF6E7), ground],
+        null => dark
+            ? const [Color(0xFF040812), Color(0xFF081430), Color(0xFF081C28)]
+            : const [Color(0xFFF5F3FF), Color(0xFFF8FAFF), Color(0xFFEFFBF8)],
+      });
 }
 
 TextStyle font(double size,
@@ -380,8 +392,8 @@ Widget featureBanner(Palette p, String title, IconData icon, Color accent,
       ]),
     );
 
-ThemeData buildTheme(bool dark) {
-  final p = Palette(dark);
+ThemeData buildTheme(bool dark, {bool? isAgent}) {
+  final p = Palette(dark, isAgent: isAgent);
   return ThemeData(
       useMaterial3: true,
       brightness: dark ? Brightness.dark : Brightness.light,
@@ -500,7 +512,7 @@ class Ground extends StatelessWidget {
   const Ground({super.key, required this.state, required this.child});
   @override
   Widget build(BuildContext context) => DecoratedBox(
-      decoration: BoxDecoration(gradient: Palette(state.dark).background),
+      decoration: BoxDecoration(gradient: Palette.forSession(state).background),
       child: child);
 }
 

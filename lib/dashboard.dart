@@ -341,27 +341,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         gap(18),
                         _appProductCarousel(),
                       ],
-                      gap(14),
-                      Row(children: [
-                        for (final label in [
-                          s.tr('My Offer', 'মাই অফার'),
-                          s.tr('Coupon', 'কুপন'),
-                          s.tr('Reward', 'রিওয়ার্ড')
-                        ])
-                          Expanded(
-                              child: Container(
-                                  height: 38,
-                                  margin:
-                                      const EdgeInsets.symmetric(horizontal: 5),
-                                  decoration: BoxDecoration(
-                                      color: p.raised,
-                                      border: Border.all(color: p.border),
-                                      borderRadius: BorderRadius.circular(19)),
-                                  child: Center(
-                                      child: text(label,
-                                          size: 10, color: p.muted))))
-                      ]),
-                      gap(20)
                     ]))))
       ]);
 
