@@ -736,18 +736,18 @@ Widget profileHero(BuildContext context, ToriState s, Palette p) => ClipRRect(
                   Row(children: [
                     Flexible(
                         child: text(
-                            '${s.tr('Your Referral ID', 'আপনার রেফারেল আইডি')}: ${s.profile.mfiId.isEmpty ? s.tr('Not assigned', 'দেওয়া হয়নি') : s.profile.mfiId}',
+                            '${s.tr('Your Referral ID', 'আপনার রেফারেল আইডি')}: ${s.ownReferralId.isEmpty ? s.tr('Not assigned', 'দেওয়া হয়নি') : s.ownReferralId}',
                             size: 12,
                             color: p.muted,
                             family: 'monospace')),
                     IconButton(
                         tooltip:
                             s.tr('Copy referral ID', 'রেফারেল আইডি কপি করুন'),
-                        onPressed: s.profile.mfiId.isEmpty
+                        onPressed: s.ownReferralId.isEmpty
                             ? null
                             : () {
                                 Clipboard.setData(
-                                    ClipboardData(text: s.profile.mfiId));
+                                    ClipboardData(text: s.ownReferralId));
                                 toast(
                                     context,
                                     s.tr('Referral ID copied.',

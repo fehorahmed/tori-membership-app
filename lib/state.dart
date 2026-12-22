@@ -121,6 +121,8 @@ class ToriState extends ChangeNotifier {
   Map<String, dynamic>? agent;
   Map<String, dynamic>? shareReferral;
   bool get isAgent => agent != null;
+  String get ownReferralId =>
+      isAgent ? (agent?['code']?.toString().trim() ?? '') : profile.mfiId;
   bool? get sessionIsAgent => loggedIn && _dashboardRoleLoaded ? isAgent : null;
   bool memberProfileLoaded = false;
   bool kycReminderShown = false;

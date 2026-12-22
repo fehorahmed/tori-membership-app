@@ -112,9 +112,9 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
             p),
         infoRow(
             s.tr('Your Referral ID', 'আপনার রেফারেল আইডি'),
-            s.profile.mfiId.isEmpty
+            s.ownReferralId.isEmpty
                 ? s.tr('Not assigned', 'দেওয়া হয়নি')
-                : s.profile.mfiId,
+                : s.ownReferralId,
             p),
         infoRow(s.tr('Referred by', 'যাঁর রেফারেন্সে নিবন্ধন করেছেন'),
             s.referrerDescription, p),
