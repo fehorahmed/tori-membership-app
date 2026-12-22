@@ -17,11 +17,12 @@ void main() {
     expect(tiles.first.label, 'Member Cash-in');
     expect(tiles.map((t) => t.label), isNot(contains('Send Money')));
     expect(tiles.map((t) => t.label), isNot(contains('Agent Cash-out')));
-    expect(tiles.length, 7);
+    expect(tiles.length, 8);
+    expect(tiles.map((t) => t.label), contains('Purchase Referral Bonus'));
     state.logout();
     expect(state.isAgent, false);
   });
-  testWidgets('Home displays eight connected service cards including FDR',
+  testWidgets('Home displays nine connected service cards and opens the bonus',
       (tester) async {
     await tester.pumpWidget(
         MaterialApp(home: Scaffold(body: HomeScreen(state: ToriState()))));
@@ -32,10 +33,22 @@ void main() {
     expect(tiles[1].label, 'Agent Cash-out');
     expect(tiles[2].label, 'Branch Cash-out');
     expect(tiles[2].enabled, true);
-    expect(tiles.length, 8);
+    expect(tiles.length, 9);
     expect(tiles.every((tile) => tile.enabled), true);
     expect(tiles.map((tile) => tile.label),
         containsAll(['My Card', 'Referral Points', 'Statement']));
+    final referralIndex =
+        tiles.indexWhere((tile) => tile.label == 'Referral Points');
+    expect(tiles[referralIndex + 1].label, 'Purchase Referral Bonus');
+
+    await tester.tap(find.text('Purchase Referral Bonus'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+        find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text('Purchase Referral Bonus')),
+        findsOneWidget);
   });
   testWidgets(
       'Profile keeps backend profile and card active, disables local-only options',

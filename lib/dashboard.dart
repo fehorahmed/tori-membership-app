@@ -1,5 +1,6 @@
 import 'profile.dart' show showCard;
 import 'referrals.dart' show showReferrals;
+import 'purchase_referral_bonus.dart' show showPurchaseReferralBonus;
 import 'quick_send.dart';
 import 'send_money.dart';
 import 'cashout.dart';
@@ -257,6 +258,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           s.tr('Passbook', 'পাসবুক'),
                           s.tr('Statement', 'স্টেটমেন্ট'),
                           s.tr('Referral Points', 'রেফারেল পয়েন্ট'),
+                          s.tr('Purchase Referral Bonus',
+                              'কেনাকাটার রেফারেল বোনাস'),
                           s.tr('Investment', 'বিনিয়োগ'),
                         ];
                         final actions = <VoidCallback>[
@@ -270,6 +273,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           () => showStatement(context, s),
                           () => showStatement(context, s),
                           () => showReferrals(context, s),
+                          () => showPurchaseReferralBonus(context, s),
                           () => showFdr(context, s),
                         ];
                         final cardWidth =
@@ -315,6 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Icons.description_outlined,
                                 Icons.receipt_long_outlined,
                                 Icons.stars_outlined,
+                                Icons.shopping_bag_outlined,
                                 Icons.account_balance_outlined
                               ][i],
                               color: [
@@ -325,6 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const Color(0xFF0D9488),
                                 const Color(0xFF4F46E5),
                                 const Color(0xFFDB2777),
+                                const Color(0xFFD97706),
                                 const Color(0xFF059669),
                               ][i],
                               p: p,

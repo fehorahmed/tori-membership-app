@@ -35,9 +35,9 @@ void main() {
                 reason:
                     '${screen.runtimeType} at $width, scale=$scale, bn=$bengali');
             if (screen is HomeScreen) {
-              expect(find.byType(ServiceTile), findsNWidgets(8));
               final grid = tester
                   .widget<GridView>(find.byKey(const Key('home-service-grid')));
+              expect(grid.childrenDelegate.estimatedChildCount, 9);
               final delegate = grid.gridDelegate
                   as SliverGridDelegateWithFixedCrossAxisCount;
               expect(delegate.crossAxisCount, width < 370 ? 2 : 3);
